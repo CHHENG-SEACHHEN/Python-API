@@ -3,10 +3,13 @@ from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from fastapi import Depends, HTTPException
+from fastapi.responses import JSONResponse
 
 from database import get_db
 from schemas import UserSignup, UserSignin, CheckoutRequest
 from security import hash_password, verify_password, create_access_token
+import mysql.connector
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -76,35 +79,77 @@ def search_books(
         if q.strip():
             search_term = f"%{q.strip()}%"
             cursor.execute(
-                "SELECT id, title, author, price, stock FROM books WHERE title LIKE %s OR author LIKE %s",
+                "SELECT product_id, product_name, author, price, stock_quantity, image_url FROM products WHERE product_name LIKE %s OR author LIKE %s",
                 (search_term, search_term),
             )
         else:
-            cursor.execute("SELECT id, title, author, price, stock FROM books")
+            cursor.execute("SELECT product_id, product_name, price, stock_quantity, image_url FROM products")
         return {"books": cursor.fetchall()}
     finally:
         cursor.close()
 
 @app.post("/api/signup", status_code=201)
 def signup(user: UserSignup, db=Depends(get_db)):
+    if not user.agreed:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "message": "You must agree to the terms."},
+        )
+
     cursor = db.cursor(dictionary=True)
     try:
+        # Check if username or email already exists
         cursor.execute(
             "SELECT user_id FROM users WHERE email = %s OR user_name = %s",
             (user.email, user.username),
         )
         if cursor.fetchone():
-            raise HTTPException(status_code=400, detail="Username or email already registered")
+            raise HTTPException(
+                status_code=400,
+                detail="Username or email already registered",
+            )
 
-        hashed_pw = hash_password(user.password)
+        # Look up 'customer' user_type_id by default
         cursor.execute(
-            "INSERT INTO users (user_name, email, password) VALUES (%s, %s, %s)",
-            (user.username, user.email, hashed_pw),
+            "SELECT user_type_id FROM user_types WHERE type_name = %s",
+            ("customer",),
+        )
+        type_result = cursor.fetchone()
+        if not type_result:
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "status": "error",
+                    "message": "Default 'customer' user type not found in database.",
+                },
+            )
+
+        customer_type_id = type_result["user_type_id"]
+        hashed_pw = hash_password(user.password)
+
+        insert_query = """
+            INSERT INTO users (user_type_id, user_name, email, password, create_date, status)
+            VALUES (%s, %s, %s, %s, NOW(), 1)
+        """
+        cursor.execute(
+            insert_query,
+            (customer_type_id, user.username, user.email, hashed_pw),
         )
         db.commit()
-        return {"message": "Account created successfully", "user_id": cursor.lastrowid}
-    finally:
-        cursor.close()
+
+        return {
+            "status": "success",
+            "message": "Account created successfully!",
+            "user_id": cursor.lastrowid,
+            "redirect": "/login",
+        }
+
+    except mysql.connector.Error as err:
+        db.rollback()
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "message": f"Database error: {err.msg}"},
+        )
 
 @app.post("/api/signin")
 def signin(credentials: UserSignin, db=Depends(get_db)):

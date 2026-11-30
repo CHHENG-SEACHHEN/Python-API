@@ -1,0 +1,204 @@
+from pathlib import Path
+from fastapi import FastAPI, Depends, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from database import get_db
+from schemas import UserSignup, UserSignin, CheckoutRequest
+from security import hash_password, verify_password, create_access_token
+
+BASE_DIR = Path(__file__).resolve().parent
+
+app = FastAPI(title="Mini Book Shop API")
+
+# Mount static assets (CSS/JS/images) and initialize Jinja2 templates
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# --- HTML Page Routes ---
+@app.get("/")
+def home(request: Request):
+    return templates.TemplateResponse(request, "home.html", {})
+
+@app.get("/about")
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html", {})
+
+@app.get("/sale")
+def sale(request: Request):
+    return templates.TemplateResponse(request, "sale.html", {})
+
+@app.get("/contact")
+def contact(request: Request):
+    return templates.TemplateResponse(request, "contact.html", {})
+
+@app.get("/checkout")
+def checkout_page(request: Request):
+    return templates.TemplateResponse(request, "checkout.html", {})
+
+@app.get("/login")
+def login_page(request: Request):
+    return templates.TemplateResponse(request, "signin.html", {})
+
+@app.get("/signup_page")
+def signup_page(request: Request):
+    return templates.TemplateResponse(request, "signup.html", {})
+
+@app.get("/admin_dashboard")
+def admin_dashboard(request: Request):
+    return templates.TemplateResponse(request, "admin.html", {})
+
+@app.get("/cashier_dashboard")
+def cashier_dashboard(request: Request):
+    return templates.TemplateResponse(request, "cashier.html", {})
+
+@app.get("/user_dashboard")
+def user_dashboard(request: Request):
+    return templates.TemplateResponse(request, "home.html", {})
+
+# --- API Endpoints ---
+@app.get("/api/books")
+def search_books(
+    q: str = Query(default="", description="Search by title or author"),
+    db=Depends(get_db),
+):
+    cursor = db.cursor(dictionary=True)
+    try:
+        if q.strip():
+            search_term = f"%{q.strip()}%"
+            cursor.execute(
+                "SELECT id, title, author, price, stock FROM books WHERE title LIKE %s OR author LIKE %s",
+                (search_term, search_term),
+            )
+        else:
+            cursor.execute("SELECT id, title, author, price, stock FROM books")
+        return {"books": cursor.fetchall()}
+    finally:
+        cursor.close()
+
+@app.post("/api/signup", status_code=201)
+def signup(user: UserSignup, db=Depends(get_db)):
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT user_id FROM users WHERE email = %s OR user_name = %s",
+            (user.email, user.username),
+        )
+        if cursor.fetchone():
+            raise HTTPException(status_code=400, detail="Username or email already registered")
+
+        hashed_pw = hash_password(user.password)
+        cursor.execute(
+            "INSERT INTO users (user_name, email, password) VALUES (%s, %s, %s)",
+            (user.username, user.email, hashed_pw),
+        )
+        db.commit()
+        return {"message": "Account created successfully", "user_id": cursor.lastrowid}
+    finally:
+        cursor.close()
+
+@app.post("/api/signin")
+def signin(credentials: UserSignin, db=Depends(get_db)):
+    if not credentials.agreed:
+        raise HTTPException(status_code=400, detail="Please agree to the Terms and conditions.")
+
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT user_id, user_name, email, password FROM users WHERE user_name = %s",
+            (credentials.username,),
+        )
+        user = cursor.fetchone()
+    finally:
+        cursor.close()
+
+    # Supports bcrypt hashes; falls back to plain-text check only if legacy row isn't hashed yet
+    stored_pw = user["password"] if user else ""
+    is_valid = (
+        verify_password(credentials.password, stored_pw)
+        if stored_pw.startswith("$2")
+        else credentials.password == stored_pw
+    )
+
+    if not user or not is_valid:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+
+    token = create_access_token({"sub": str(user["user_id"]), "email": user["email"]})
+    return {
+        "message": "Login successful!",
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "user_id": user["user_id"],
+            "user_name": user["user_name"],
+            "email": user["email"],
+        },
+    }
+
+@app.post("/api/checkout")
+def checkout(order: CheckoutRequest, db=Depends(get_db)):
+    if not order.items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+
+    cursor = db.cursor(dictionary=True)
+    try:
+        db.start_transaction()
+        total_price = 0.0
+        verified_items = []
+
+        for item in order.items:
+            cursor.execute(
+                "SELECT id, title, price, stock FROM books WHERE id = %s FOR UPDATE",
+                (item.book_id,),
+            )
+            book = cursor.fetchone()
+
+            if not book:
+                raise HTTPException(status_code=404, detail=f"Book ID {item.book_id} not found")
+            if book["stock"] < item.quantity:
+                raise HTTPException(status_code=400, detail=f"Not enough stock for '{book['title']}'")
+
+            item_total = float(book["price"]) * item.quantity
+            total_price += item_total
+            verified_items.append((book["id"], item.quantity, float(book["price"])))
+
+        cursor.execute(
+            "INSERT INTO orders (user_id, total_price) VALUES (%s, %s)",
+            (order.user_id, total_price),
+        )
+        order_id = cursor.lastrowid
+
+        for book_id, qty, price in verified_items:
+            cursor.execute(
+                "INSERT INTO order_items (order_id, book_id, quantity, price_at_purchase) VALUES (%s, %s, %s, %s)",
+                (order_id, book_id, qty, price),
+            )
+            cursor.execute(
+                "UPDATE books SET stock = stock - %s WHERE id = %s",
+                (qty, book_id),
+            )
+
+        db.commit()
+        return {
+            "message": "Checkout successful",
+            "order_id": order_id,
+            "total_price": round(total_price, 2),
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()

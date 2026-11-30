@@ -10,6 +10,9 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 SECRET_KEY = os.getenv("JWT_SECRET")
 ALGORITHM = "HS256"
 
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET is missing in environment variables (.env)")
+
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 

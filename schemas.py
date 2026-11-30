@@ -1,21 +1,20 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import List
 
-# --- Auth Schemas ---
 class UserSignup(BaseModel):
-    username: str
+    username: str = Field(..., min_length=3, max_length=50)
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=6)
+    agreed: bool = False
 
 class UserSignin(BaseModel):
     username: str
     password: str
     agreed: bool = False
 
-# --- Checkout Schemas ---
 class CartItem(BaseModel):
     book_id: int
-    quantity: int
+    quantity: int = Field(..., gt=0)
 
 class CheckoutRequest(BaseModel):
     user_id: int

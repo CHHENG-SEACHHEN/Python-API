@@ -135,6 +135,7 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
     token = create_access_token({"sub": str(user["user_id"]), "email": user["email"]})
     return {
         "message": "Login successful!",
+        "redirect": "/user_dashboard",
         "access_token": token,
         "token_type": "bearer",
         "user": {
@@ -143,6 +144,7 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
             "email": user["email"],
         },
     }
+    
 
 @app.post("/api/checkout")
 def checkout(order: CheckoutRequest, db=Depends(get_db)):

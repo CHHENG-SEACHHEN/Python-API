@@ -23,7 +23,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+  
 # --- HTML Page Routes ---
 @app.get("/")
 def home(request: Request):

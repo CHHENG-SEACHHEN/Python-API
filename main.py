@@ -10,7 +10,7 @@ from security import hash_password, verify_password, create_access_token
 
 BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="Mini Book Shop API")
+app = FastAPI(title="Mini Book Shop API") 
 
 # Mount static assets (CSS/JS/images) and initialize Jinja2 templates
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")

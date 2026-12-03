@@ -79,11 +79,11 @@ def search_books(
         if q.strip():
             search_term = f"%{q.strip()}%"
             cursor.execute(
-                "SELECT product_id, product_name, author, price, stock_quantity, image_url FROM products WHERE product_name LIKE %s OR author LIKE %s",
+                "SELECT product_id, product_name, author, price, stock_quantity, image_url, release_year, synopsis FROM products WHERE product_name LIKE %s OR author LIKE %s",
                 (search_term, search_term),
             )
         else:
-            cursor.execute("SELECT product_id, product_name, price, stock_quantity, image_url FROM products")
+            cursor.execute("SELECT product_id, product_name, price, stock_quantity, author, image_url, release_year, synopsis FROM products")
         return {"books": cursor.fetchall()}
     finally:
         cursor.close()

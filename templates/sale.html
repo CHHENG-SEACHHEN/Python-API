@@ -143,13 +143,13 @@
       <input
         id="bookSearchInput"
         type="text"
-        class="inline-block border border-2 border-pink-600 rounded-full px-4 h-12 w-[300px] py-2 mt-4 mb-2"
-        placeholder="Seach your books here"
+        class="inline-block border-2 border-pink-600 rounded-l-full px-4 h-12 w-[300px] py-2 mt-4 mb-2"
+        placeholder="Search your books here"
       />
       <button
         id="bookSearchBtn"
         type="button"
-        class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg font-semibold"
+        class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-r-full h-12 font-semibold mt-4 mb-2"
       >
         Search
       </button>
@@ -157,10 +157,16 @@
 
     <div
       id="booksContainer"
-      class="grid grid-cols-1 md:grid-cols-3 gap-4"
+      class="px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-all duration-300 ease-in-out"
     ></div>
 
-    <footer class="bg-pink-400 h-[90px]">
+    <!-- Bottom Pagination Controls -->
+    <div
+      id="paginationContainer"
+      class="flex flex-wrap justify-center items-center gap-2 mt-8 px-4"
+    ></div>
+
+    <footer class="bg-pink-400 h-[90px] mt-10 flex items-center justify-center">
       <div class="flex justify-center text-white">
         <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
       </div>
@@ -168,10 +174,18 @@
 
     <script>
       const booksContainer = document.getElementById("booksContainer");
+      const paginationContainer = document.getElementById(
+        "paginationContainer",
+      );
       const bookSearchInput = document.getElementById("bookSearchInput");
       const bookSearchBtn = document.getElementById("bookSearchBtn");
 
       const FALLBACK_IMAGE = "https://placehold.co/400x250?text=No+Image";
+      const ITEMS_PER_PAGE = 20;
+      const TOTAL_PAGES = 10;
+
+      let allBooks = [];
+      let currentPage = 1;
 
       function escapeHtml(value) {
         return String(value ?? "")
@@ -194,7 +208,7 @@
 
       function renderBooks(books) {
         if (!books || books.length === 0) {
-          booksContainer.innerHTML = `<p class="text-slate-500 col-span-full">No books found.</p>`;
+          booksContainer.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">No books found on Page ${currentPage}.</p>`;
           return;
         }
 
@@ -209,6 +223,9 @@
             const authorLine = book.author
               ? `<p class="text-sm text-slate-600 mb-2">by ${escapeHtml(book.author)}</p>`
               : "";
+            const c_year = book.release_year
+              ? `<p class="text-sm text-slate-600 mb-2">Published in ${escapeHtml(book.release_year)}</p>`
+              : "";
 
             return `
         <div
@@ -220,16 +237,23 @@
               src="${escapeHtml(imgSrc)}"
               alt="${escapeHtml(book.product_name)}"
               onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-              class="h-14 object-cover rounded-lg mb-3 bg-pink-50"
+              class="h-56 object-cover rounded-lg mb-3 bg-pink-50"
             />
             <h3 class="font-bold text-lg text-slate-800">${escapeHtml(book.product_name)}</h3>
             ${authorLine}
+            <div class="flex justify-between items-center">
+              <span>${c_year}</span>
+              <span class="text-xs font-medium ${inStock ? "text-emerald-600" : "text-rose-500"}">
+                ${inStock ? `In stock (${escapeHtml(stock)})` : "Out of stock"}
+              </span>
+            </div>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
             <span class="font-bold text-pink-600">$${escapeHtml(price)}</span>
-            <span class="text-xs font-medium ${inStock ? "text-emerald-600" : "text-rose-500"}">
-              ${inStock ? `In stock (${escapeHtml(stock)})` : "Out of stock"}
-            </span>
+            <div>
+              <button type="button" class="product_cart bg-pink-100 text-pink-600 size-10 rounded-lg cursor-pointer hover:bg-pink-200 transition-colors"><i class="fa-solid fa-cart-shopping"></i></button>
+              <button type="button" class="product_buy bg-pink-600 text-pink-100 font-semibold rounded-lg cursor-pointer h-10 px-3 hover:bg-pink-700 transition-colors">Buy now</button>
+            </div>
           </div>
         </div>
       `;
@@ -237,8 +261,75 @@
           .join("");
       }
 
+      function renderPagination() {
+        const availablePages = Math.min(
+          TOTAL_PAGES,
+          Math.max(1, Math.ceil(allBooks.length / ITEMS_PER_PAGE)),
+        );
+
+        let buttonsHtml = `
+          <button
+            type="button"
+            onclick="goToPage(${currentPage - 1})"
+            ${currentPage === 1 ? "disabled" : ""}
+            class="px-3 py-2 rounded-lg border border-pink-300 text-pink-600 font-semibold hover:bg-pink-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            Prev
+          </button>
+        `;
+
+        for (let page = 1; page <= TOTAL_PAGES; page++) {
+          const isActive = page === currentPage;
+          const hasData = page <= availablePages;
+
+          buttonsHtml += `
+            <button
+              type="button"
+              onclick="goToPage(${page})"
+              class="size-10 rounded-lg font-semibold transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-pink-600 text-white shadow-sm"
+                  : hasData
+                    ? "bg-pink-100 text-pink-700 hover:bg-pink-200"
+                    : "bg-slate-100 text-slate-400 hover:bg-pink-50"
+              }"
+            >
+              ${page}
+            </button>
+          `;
+        }
+
+        buttonsHtml += `
+          <button
+            type="button"
+            onclick="goToPage(${currentPage + 1})"
+            ${currentPage === TOTAL_PAGES ? "disabled" : ""}
+            class="px-3 py-2 rounded-lg border border-pink-300 text-pink-600 font-semibold hover:bg-pink-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            Next
+          </button>
+        `;
+
+        paginationContainer.innerHTML = buttonsHtml;
+      }
+
+      function goToPage(page) {
+        if (page < 1 || page > TOTAL_PAGES) return;
+        currentPage = page;
+
+        const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+        const endIndex = startIndex + ITEMS_PER_PAGE;
+        const pageBooks = allBooks.slice(startIndex, endIndex);
+
+        renderBooks(pageBooks);
+        renderPagination();
+
+        bookSearchInput.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
       async function loadBooks(query = "") {
-        booksContainer.innerHTML = `<p class="text-slate-500 col-span-full">Loading books...</p>`;
+        booksContainer.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">Loading books...</p>`;
+        paginationContainer.innerHTML = "";
 
         try {
           const url = `/api/books?q=${encodeURIComponent(query.trim())}`;
@@ -246,14 +337,21 @@
           const data = await response.json();
 
           if (!response.ok) {
-            booksContainer.innerHTML = `<p class="text-rose-600 col-span-full">${escapeHtml(data.detail || "Failed to load books.")}</p>`;
+            booksContainer.innerHTML = `<p class="text-rose-600 col-span-full text-center py-8">${escapeHtml(data.detail || "Failed to load books.")}</p>`;
             return;
           }
 
-          renderBooks(data.books);
+          allBooks = Array.isArray(data.books)
+            ? data.books.slice(0, ITEMS_PER_PAGE * TOTAL_PAGES)
+            : [];
+          currentPage = 1;
+
+          const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
+          renderBooks(firstPageBooks);
+          renderPagination();
         } catch (error) {
           console.error("Error loading books:", error);
-          booksContainer.innerHTML = `<p class="text-rose-600 col-span-full">Something went wrong while loading books.</p>`;
+          booksContainer.innerHTML = `<p class="text-rose-600 col-span-full text-center py-8">Something went wrong while loading books.</p>`;
         }
       }
 

@@ -83,7 +83,7 @@ def search_books(
                 (search_term, search_term),
             )
         else:
-            cursor.execute("SELECT product_id, product_name, price, stock_quantity, author, image_url, release_year, synopsis FROM products")
+            cursor.execute("SELECT product_id, product_name, price, stock_quantity, author, image_url, release_year, synopsis, type_name, description FROM vw_product_detail")
         return {"books": cursor.fetchall()}
     finally:
         cursor.close()

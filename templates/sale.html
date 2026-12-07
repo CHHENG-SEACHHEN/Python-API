@@ -197,7 +197,10 @@
             />
 
             <div class="mt-3">
-              <h2 id="modalTitle" class="text-2xl font-bold text-slate-800"></h2>
+              <h2
+                id="modalTitle"
+                class="text-2xl font-bold text-slate-800"
+              ></h2>
               <p id="modalAuthor" class="text-sm text-slate-600 mt-1"></p>
               <p id="modalYear" class="text-sm text-slate-600 mt-1"></p>
             </div>
@@ -207,8 +210,14 @@
             <h2 class="text-2xl font-bold text-slate-800">Description</h2>
             <p id="modalSynopsis" class="text-sm text-slate-600 mt-1"></p>
             <h2 class="text-xl font-bold text-slate-800 mt-3">Genre</h2>
-            <p id="modalGenreTitle" class="font-semibold text-slate-600 mt-1"></p>
-            <p id="modalGenreDescription" class="text-sm text-slate-600 mt-1"></p>
+            <p
+              id="modalGenreTitle"
+              class="font-semibold text-slate-600 mt-1"
+            ></p>
+            <p
+              id="modalGenreDescription"
+              class="text-sm text-slate-600 mt-1"
+            ></p>
           </div>
         </div>
 
@@ -237,6 +246,23 @@
         </div>
       </div>
     </div>
+
+    <!-- Floating Bottom-Left Cart Button -->
+    <!-- Floating Bottom-Left Cart Button -->
+    <a
+      id="floatingCartBtn"
+      href="/checkout"
+      aria-label="Go to checkout"
+      class="hidden fixed bottom-5 left-5 z-40 items-center justify-center size-14 rounded-full bg-white border-2 border-pink-500 shadow-lg hover:scale-105 hover:border-pink-600 transition-all duration-200"
+    >
+      <i class="fa-solid fa-cart-shopping text-pink-600 text-xl"></i>
+      <span
+        id="floatingCartBadge"
+        class="absolute -top-1.5 -right-1.5 min-w-6 h-6 px-1.5 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center shadow-sm"
+      >
+        0
+      </span>
+    </a>
 
     <footer class="bg-pink-400 h-[90px] mt-10 flex items-center justify-center">
       <div class="flex justify-center text-white">
@@ -467,10 +493,13 @@
       const modalPrice = document.getElementById("modalPrice");
       const modalStock = document.getElementById("modalStock");
       const modalSynopsis = document.getElementById("modalSynopsis");
-      const modalGenreDescription = document.getElementById("modalGenreDescription");
+      const modalGenreDescription = document.getElementById(
+        "modalGenreDescription",
+      );
       const modalGenreTitle = document.getElementById("modalGenreTitle");
 
       function openBookModal(book) {
+        activeModalBook = book;
         const price = Number(book.price).toFixed(2);
         const stock = Number(book.stock_quantity ?? 0);
         const inStock = stock > 0;
@@ -495,7 +524,8 @@
         modalYear.classList.toggle("hidden", !book.release_year);
 
         modalSynopsis.textContent = book.synopsis || "No description";
-        modalGenreDescription.textContent = book.description || "No genre description";
+        modalGenreDescription.textContent =
+          book.description || "No genre description";
         modalGenreTitle.textContent = book.type_name || "Untitled";
 
         modalPrice.textContent = `$${price}`;
@@ -558,6 +588,136 @@
           !menuToggle.contains(e.target)
         ) {
           dropdownMenu.classList.add("hidden");
+        }
+      });
+
+      const CART_STORAGE_KEY = "flamingo_cart";
+      let activeModalBook = null;
+
+      const floatingCartBtn = document.getElementById("floatingCartBtn");
+      const floatingCartBadge = document.getElementById("floatingCartBadge");
+
+      function getCart() {
+        try {
+          const raw = localStorage.getItem(CART_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCart(cart) {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      }
+
+      function updateFloatingCartBadge() {
+        const cart = getCart();
+        const totalCount = cart.reduce(
+          (sum, item) => sum + Number(item.quantity || 0),
+          0,
+        );
+
+        if (totalCount >= 1) {
+          floatingCartBadge.textContent =
+            totalCount > 99 ? "99+" : String(totalCount);
+          floatingCartBtn.classList.remove("hidden");
+          floatingCartBtn.classList.add("flex");
+        } else {
+          floatingCartBtn.classList.add("hidden");
+          floatingCartBtn.classList.remove("flex");
+        }
+      }
+
+      function showCartToast(message) {
+        let toast = document.getElementById("cartToast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "cartToast";
+          toast.className =
+            "fixed bottom-22 left-5 z-50 bg-pink-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-lg transition-opacity duration-300";
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.remove("hidden", "opacity-0");
+
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+          toast.classList.add("opacity-0");
+          setTimeout(() => toast.classList.add("hidden"), 300);
+        }, 1800);
+      }
+
+      function addBookToCart(book, qty = 1) {
+        if (!book) return false;
+        const stock = Number(book.stock_quantity ?? 0);
+        if (stock <= 0) {
+          showCartToast(`"${book.product_name}" is out of stock.`);
+          return false;
+        }
+
+        const cart = getCart();
+        const existing = cart.find(
+          (item) => String(item.product_id) === String(book.product_id),
+        );
+
+        if (existing) {
+          existing.quantity = Math.min(stock, existing.quantity + qty);
+        } else {
+          cart.push({
+            product_id: Number(book.product_id),
+            product_name: book.product_name,
+            author: book.author || "",
+            price: Number(book.price),
+            image_url: isSafeUrl(book.image_url)
+              ? book.image_url
+              : FALLBACK_IMAGE,
+            stock_quantity: stock,
+            quantity: Math.min(stock, qty),
+          });
+        }
+
+        saveCart(cart);
+        updateFloatingCartBadge();
+        return true;
+      }
+
+      booksContainer.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-product-id]");
+        if (!card) return;
+
+        const book = allBooks.find(
+          (item) => String(item.product_id) === String(card.dataset.productId),
+        );
+        if (!book) return;
+
+        if (e.target.closest(".product_cart")) {
+          if (addBookToCart(book, 1)) {
+            showCartToast(`Added "${book.product_name}" to cart.`);
+          }
+        } else if (e.target.closest(".product_buy")) {
+          if (addBookToCart(book, 1)) {
+            window.location.href = "/checkout";
+          }
+        }
+      });
+
+      document.getElementById("modalAddCart").addEventListener("click", () => {
+        if (addBookToCart(activeModalBook, 1)) {
+          showCartToast(`Added "${activeModalBook.product_name}" to cart.`);
+        }
+      });
+
+      document.getElementById("modalBuyNow").addEventListener("click", () => {
+        if (addBookToCart(activeModalBook, 1)) {
+          window.location.href = "/checkout";
+        }
+      });
+
+      updateFloatingCartBadge();
+      window.addEventListener("storage", (e) => {
+        if (e.key === CART_STORAGE_KEY) {
+          updateFloatingCartBadge();
         }
       });
     </script>

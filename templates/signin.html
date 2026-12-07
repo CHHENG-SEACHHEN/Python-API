@@ -98,7 +98,8 @@
         </div>
       </div>
       <div
-        id=terms class="hidden absolute w-48 rounded-lg shadow-xl border-pink-400 border-2 overflow-hidden z-50 justify-center items-center"
+        id="terms"
+        class="hidden absolute w-48 rounded-lg shadow-xl border-pink-400 border-2 overflow-hidden z-50 justify-center items-center"
       >
         <div
           class="fixed w-90 h-120 overflow-y-auto bg-white text-pink-600 p-4 rounded-lg shadow-lg"
@@ -878,13 +879,14 @@
       });
 
       document.addEventListener("click", (e) => {
-        if (
-          !terms.contains(e.target) &&
-          !termsToggle.contains(e.target)
-        ) {
+        if (!terms.contains(e.target) && !termsToggle.contains(e.target)) {
           dropdownMenu.classList.add("hidden");
         }
       });
+
+      if (data.user && data.user.user_id) {
+        localStorage.setItem("flamingo_user_id", String(data.user.user_id));
+      }
     </script>
   </body>
 </html>

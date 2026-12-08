@@ -234,7 +234,7 @@
             type="button"
             class="bg-pink-100 text-pink-600 font-semibold px-4 py-2 rounded-lg cursor-pointer hover:bg-pink-200 transition-colors"
           >
-            <i cl ass="fa-solid fa-cart-shopping mr-1"></i> Add to Cart
+            <i class="fa-solid fa-cart-shopping mr-1"></i> Add to Cart
           </button>
           <button
             id="modalBuyNow"
@@ -473,16 +473,36 @@
         }
       }
 
+      function runBookSearch(rawQuery) {
+        const query = String(rawQuery ?? "").trim();
+        const url = new URL(window.location.href);
+
+        if (query) {
+          url.searchParams.set("q", query);
+        } else {
+          url.searchParams.delete("q");
+        }
+        window.history.replaceState({}, "", url);
+
+        loadBooks(query);
+      }
+
       bookSearchBtn.addEventListener("click", () =>
-        loadBooks(bookSearchInput.value),
+        runBookSearch(bookSearchInput.value),
       );
       bookSearchInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
-          loadBooks(bookSearchInput.value);
+          runBookSearch(bookSearchInput.value);
         }
       });
 
-      loadBooks();
+      const initialQuery =
+        new URLSearchParams(window.location.search).get("q")?.trim() || "";
+      if (initialQuery) {
+        bookSearchInput.value = initialQuery;
+      }
+      
+      loadBooks(initialQuery);
 
       const bookModal = document.getElementById("bookModal");
       const closeBookModal = document.getElementById("closeBookModal");

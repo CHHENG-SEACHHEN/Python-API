@@ -853,12 +853,16 @@
           const data = await response.json();
 
           if (response.ok) {
+            if (data.user && data.user.user_id) {
+              localStorage.setItem(
+                "flamingo_user_id",
+                String(data.user.user_id),
+              );
+            }
             alert(data.message);
             if (data.redirect) {
               window.location.href = data.redirect;
             }
-          } else {
-            alert(data.message);
           }
         } catch (error) {
           console.error("Error:", error);
@@ -883,10 +887,6 @@
           dropdownMenu.classList.add("hidden");
         }
       });
-
-      if (data.user && data.user.user_id) {
-        localStorage.setItem("flamingo_user_id", String(data.user.user_id));
-      }
     </script>
   </body>
 </html>

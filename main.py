@@ -244,7 +244,7 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
             if not cursor.fetchone():
                 raise HTTPException(status_code=400, detail="Invalid user_id")
 
-        # Insert into orders (total_price is INT in your schema)
+        # Insert into orders
         cursor.execute(
             """
             INSERT INTO orders (user_id, order_date, order_status, total_price)
@@ -278,6 +278,14 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
             )
 
         # Insert payment record linked to order_details
+        resolved_payment_status = (
+            "paid"
+            if order.payment_method in ("KHQR / Bank Transfer", "Card")
+            and order.paymentstatus == "paid"
+            else "pending"
+        )
+
+        # Insert payment record linked to order_details
         if first_order_detail_id is not None:
             cursor.execute(
                 """
@@ -286,7 +294,7 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
                 )
                 VALUES (%s, NOW(), %s, %s)
                 """,
-                (order.payment_method, "Pending", first_order_detail_id),
+                (order.payment_method, resolved_payment_status, first_order_detail_id),
             )
 
         db.commit()

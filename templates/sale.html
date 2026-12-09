@@ -44,14 +44,54 @@
         <div class="flex items-center lg:hidden">
           <button
             id="menuToggle"
+            type="button"
             title="Pages"
-            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3"
+            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3 cursor-pointer"
           ></button>
+
           <a
             href="/login"
-            class="text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
-            ><i class="fa-solid fa-circle-user fa-2xl"></i
-          ></a>
+            class="auth-login-link text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
+            title="Log in"
+          >
+            <i class="fa-solid fa-circle-user fa-2xl"></i>
+          </a>
+
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center gap-1 text-pink-100 transition-colors font-semibold hover:text-white p-1.5 rounded-lg cursor-pointer"
+              title="Account"
+            >
+              <i class="fa-solid fa-user-check fa-lg"></i>
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div>
@@ -130,9 +170,45 @@
           >
           <a
             href="/login"
-            class="text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center gap-1.5 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200 cursor-pointer"
+              title="Account"
+            >
+              <i class="fa-solid fa-user-check"></i>
+              <span>Account</span>
+              <i class="fa-solid fa-chevron-down text-xs ml-0.5"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
@@ -169,77 +245,96 @@
     <!-- Book Detail Modal -->
     <div
       id="bookModal"
-      class="fixed hidden inset-0 z-50 items-center justify-center bg-black/50 p-4"
+      class="fixed hidden inset-0 z-50 items-center justify-center bg-black/50 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modalTitle"
     >
       <div
         id="bookModalCard"
-        class="bg-white border border-pink-200 rounded-2xl w-4/10 p-6 shadow-xl relative space-y-4"
+        class="bg-white border border-pink-200 rounded-2xl w-full max-w-md sm:max-w-lg md:max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-xl relative space-y-4"
       >
         <button
           id="closeBookModal"
           type="button"
           aria-label="Close modal"
-          class="absolute top-4 right-4 text-slate-500 hover:text-pink-600 text-xl font-bold cursor-pointer"
+          class="absolute top-3 right-3 sm:top-4 sm:right-4 size-8 flex items-center justify-center rounded-full text-slate-500 hover:bg-pink-50 hover:text-pink-600 text-xl font-bold cursor-pointer transition-colors"
         >
           &times;
         </button>
 
-        <div class="flex flex-row gap-8">
-          <div class="max-w-54">
+        <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 pr-6 sm:pr-0">
+          <div class="w-full sm:w-48 md:w-52 shrink-0">
             <img
               id="modalImage"
               src=""
               alt=""
-              class="h-64 object-cover rounded-xl bg-pink-50"
+              class="h-56 sm:h-60 object-cover rounded-xl bg-pink-50 max-sm:w-[50%] max-sm:h-full max-sm:size-8"
             />
 
             <div class="mt-3">
               <h2
                 id="modalTitle"
-                class="text-2xl font-bold text-slate-800"
+                class="text-xl sm:text-2xl font-bold text-slate-800 wrap-break-word"
               ></h2>
-              <p id="modalAuthor" class="text-sm text-slate-600 mt-1"></p>
-              <p id="modalYear" class="text-sm text-slate-600 mt-1"></p>
+              <p
+                id="modalAuthor"
+                class="text-xs sm:text-sm text-slate-600 mt-1"
+              ></p>
+              <p
+                id="modalYear"
+                class="text-xs sm:text-sm text-slate-600 mt-1"
+              ></p>
             </div>
           </div>
 
-          <div class="pr-4 max-w-72">
-            <h2 class="text-2xl font-bold text-slate-800">Description</h2>
-            <p id="modalSynopsis" class="text-sm text-slate-600 mt-1"></p>
-            <h2 class="text-xl font-bold text-slate-800 mt-3">Genre</h2>
+          <div class="flex-1 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+              Description
+            </h3>
+            <p
+              id="modalSynopsis"
+              class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"
+            ></p>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-800 mt-4">
+              Genre
+            </h3>
             <p
               id="modalGenreTitle"
-              class="font-semibold text-slate-600 mt-1"
+              class="text-sm sm:text-base font-semibold text-slate-700 mt-1"
             ></p>
             <p
               id="modalGenreDescription"
-              class="text-sm text-slate-600 mt-1"
+              class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"
             ></p>
           </div>
         </div>
 
         <div
-          class="flex items-center justify-between pt-2 border-t border-slate-100"
+          class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100"
         >
-          <span id="modalPrice" class="text-xl font-bold text-pink-600"></span>
-          <span id="modalStock" class="text-sm font-medium"></span>
+          <span
+            id="modalPrice"
+            class="text-lg sm:text-xl font-bold text-pink-600"
+          ></span>
+          <span id="modalStock" class="text-xs sm:text-sm font-medium"></span>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div
+          class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1"
+        >
           <button
             id="modalAddCart"
             type="button"
-            class="bg-pink-100 text-pink-600 font-semibold px-4 py-2 rounded-lg cursor-pointer hover:bg-pink-200 transition-colors"
+            class="w-full sm:w-auto bg-pink-100 text-pink-600 font-semibold px-4 py-2.5 sm:py-2 rounded-lg cursor-pointer hover:bg-pink-200 transition-colors"
           >
             <i class="fa-solid fa-cart-shopping mr-1"></i> Add to Cart
           </button>
           <button
             id="modalBuyNow"
             type="button"
-            class="bg-pink-600 text-pink-100 font-semibold px-4 py-2 rounded-lg cursor-pointer hover:bg-pink-700 transition-colors"
+            class="w-full sm:w-auto bg-pink-600 text-pink-100 font-semibold px-4 py-2.5 sm:py-2 rounded-lg cursor-pointer hover:bg-pink-700 transition-colors"
           >
             Buy now
           </button>
@@ -500,7 +595,7 @@
       if (initialQuery) {
         bookSearchInput.value = initialQuery;
       }
-      
+
       loadBooks(initialQuery);
 
       const bookModal = document.getElementById("bookModal");
@@ -739,6 +834,98 @@
           updateFloatingCartBadge();
         }
       });
+
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
+      }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+            rawUserId.trim() !== "" &&
+            rawUserId !== "null" &&
+            rawUserId !== "undefined",
+        );
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+
+          closeAllAccountMenus();
+
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAllAccountMenus();
+        }
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          localStorage.removeItem("flamingo_user_id");
+          updateAuthUI();
+          // Optional: redirect after sign-out
+          // window.location.href = "/";
+        });
+      });
+
+      updateAuthUI();
     </script>
   </body>
 </html>

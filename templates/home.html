@@ -43,20 +43,54 @@
         <div class="flex items-center lg:hidden">
           <button
             id="menuToggle"
+            type="button"
             title="Pages"
-            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3"
+            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3 cursor-pointer"
           ></button>
+
           <a
             href="/login"
             class="auth-login-link text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
-            ><i class="fa-solid fa-circle-user fa-2xl"></i
-          ></a>
-          <a
-            href="/account"
-            class="auth-signed-in hidden text-pink-100 transition-colors font-semibold hover:text-white"
-            title="Account"
-            ><i class="fa-solid fa-user-check fa-xl"></i
-          ></a>
+            title="Log in"
+          >
+            <i class="fa-solid fa-circle-user fa-2xl"></i>
+          </a>
+
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center gap-1 text-pink-100 transition-colors font-semibold hover:text-white p-1.5 rounded-lg cursor-pointer"
+              title="Account"
+            >
+              <i class="fa-solid fa-user-check fa-lg"></i>
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div>
@@ -137,12 +171,42 @@
             class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <a
-            href="/account"
-            class="auth-signed-in hidden text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
-            title="Account"
-            ><i class="fa-solid fa-user-check mr-1"></i>Account</a
-          >
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center gap-1.5 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200 cursor-pointer"
+              title="Account"
+            >
+              <i class="fa-solid fa-user-check"></i>
+              <span>Account</span>
+              <i class="fa-solid fa-chevron-down text-xs ml-0.5"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
@@ -263,17 +327,97 @@
         }
       });
 
-      const userId = localStorage.getItem("flamingo_user_id");
-      const loginLinks = document.querySelectorAll(".auth-login-link");
-      const signedInLinks = document.querySelectorAll(".auth-signed-in");
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
 
-      if (userId) {
-        loginLinks.forEach((el) => el.classList.add("hidden"));
-        signedInLinks.forEach((el) => el.classList.remove("hidden"));
-      } else {
-        loginLinks.forEach((el) => el.classList.remove("hidden"));
-        signedInLinks.forEach((el) => el.classList.add("hidden"));
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
       }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+            rawUserId.trim() !== "" &&
+            rawUserId !== "null" &&
+            rawUserId !== "undefined",
+        );
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+
+          closeAllAccountMenus();
+
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAllAccountMenus();
+        }
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          localStorage.removeItem("flamingo_user_id");
+          updateAuthUI();
+          // Optional: redirect after sign-out
+          // window.location.href = "/";
+        });
+      });
+
+      updateAuthUI();
 
       const homeSearchInput = document.getElementById("bookSearchInput");
       const homeSearchBtn = document.getElementById("bookSearchBtn");

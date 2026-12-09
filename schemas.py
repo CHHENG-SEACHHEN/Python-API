@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import List
+from typing import List, Optional
+from typing import Literal, Optional
 
 class UserSignup(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -16,6 +17,15 @@ class CartItem(BaseModel):
     book_id: int
     quantity: int = Field(..., gt=0)
 
+class CheckoutItem(BaseModel):
+    product_id: int = Field(gt=0)
+    quantity: int = Field(ge=1)
+
 class CheckoutRequest(BaseModel):
-    user_id: int
-    items: List[CartItem]
+    user_id: Optional[int] = None
+    customer_name: str
+    customer_email: str
+    shipping_address: str
+    payment_method: str
+    paymentstatus: Literal["pending", "paid"] = "pending"
+    items: list[CheckoutItem]

@@ -8,7 +8,7 @@
       href="{{ url_for('static', path='css/output.css') }}"
       rel="stylesheet"
     />
-    <link href="/static/css/output.css" rel="stylesheet"/>
+    <link href="/static/css/output.css" rel="stylesheet" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css"
@@ -136,6 +136,240 @@
       </div>
     </header>
 
+    <main class="max-w-5xl mx-auto px-4 py-8 min-h-[calc(100vh-180px)]">
+      <h1 class="text-3xl font-bold text-pink-600 mb-6 text-center">
+        Checkout
+      </h1>
+
+      <div
+        id="orderSuccessBox"
+        class="hidden border-2 border-emerald-400 bg-emerald-50 rounded-xl p-6 mb-6"
+      >
+        <h2 class="text-xl font-bold text-emerald-700 mb-2">
+          Order Confirmed!
+        </h2>
+        <p id="orderSummaryText" class="text-slate-700 mb-4"></p>
+        <a
+          href="/sale"
+          class="inline-block bg-pink-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-pink-700"
+        >
+          Continue Shopping
+        </a>
+      </div>
+
+      <div id="checkoutGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Cart Items -->
+        <section
+          class="lg:col-span-2 border-2 border-pink-300 rounded-xl p-5 bg-white shadow-sm"
+        >
+          <div
+            class="flex items-center justify-between border-b border-pink-100 pb-3 mb-4"
+          >
+            <h2 class="text-xl font-bold text-pink-600">Your Cart</h2>
+            <button
+              id="clearCartBtn"
+              type="button"
+              class="text-sm text-rose-600 hover:underline cursor-pointer"
+            >
+              Clear Cart
+            </button>
+          </div>
+          <div id="cartItemsContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- Customer & Payment Form -->
+        <section
+          class="border-2 border-pink-300 rounded-xl p-5 bg-pink-50/50 shadow-sm h-fit"
+        >
+          <h2 class="text-xl font-bold text-pink-600 mb-4">Order Details</h2>
+          <form id="checkoutForm" class="space-y-4">
+            <div>
+              <label
+                for="customerName"
+                class="block text-sm font-semibold text-slate-700 mb-1"
+                >Full Name</label
+              >
+              <input
+                id="customerName"
+                type="text"
+                required
+                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
+                placeholder="Jane Doe"
+              />
+            </div>
+
+            <div>
+              <label
+                for="customerEmail"
+                class="block text-sm font-semibold text-slate-700 mb-1"
+                >Email</label
+              >
+              <input
+                id="customerEmail"
+                type="email"
+                required
+                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
+                placeholder="jane@example.com"
+              />
+            </div>
+
+            <div>
+              <label
+                for="shippingAddress"
+                class="block text-sm font-semibold text-slate-700 mb-1"
+                >Shipping Address</label
+              >
+              <textarea
+                id="shippingAddress"
+                rows="3"
+                required
+                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
+                placeholder="Street, City, Country"
+              ></textarea>
+            </div>
+
+            <div>
+              <label
+                for="paymentMethod"
+                class="block text-sm font-semibold text-slate-700 mb-1"
+                >Payment Method</label
+              >
+              <select
+                id="paymentMethod"
+                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
+              >
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="KHQR / Bank Transfer">
+                  KHQR / Bank Transfer
+                </option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Payment Details -->
+            <div
+              id="paymentDetailsBox"
+              class="border border-pink-200 rounded-lg p-3 bg-white space-y-3"
+            >
+              <!-- Cash on Delivery -->
+              <div id="codPaymentPanel" class="space-y-2 text-sm text-slate-700">
+                <p class="font-semibold text-pink-600">
+                  1st Payment (50% of Total):
+                  <span id="codFirstPayment">$0.00</span>
+                </p>
+                <p class="text-xs text-slate-500">
+                  Remaining 50% is paid upon delivery. Status will be recorded
+                  as pending.
+                </p>
+              </div>
+
+              <!-- KHQR -->
+              <div id="khqrPaymentPanel" class="hidden space-y-2 text-center">
+                <p class="text-sm font-semibold text-pink-600">
+                  Scan KHQR to Pay
+                </p>
+                <img
+                  id="khqrImage"
+                  src="/static/image/KHQR.jfif"
+                  alt="KHQR Payment Code"
+                  class="mx-auto w-44 h-44 object-contain border border-dashed border-pink-300 rounded-lg bg-pink-50/40"
+                />
+              </div>
+
+              <!-- Card -->
+              <div id="cardPaymentPanel" class="hidden space-y-2">
+                <div>
+                  <label
+                    for="cardName"
+                    class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Card Name</label
+                  >
+                  <input
+                    id="cardName"
+                    type="text"
+                    class="w-full border border-pink-300 rounded-lg px-2.5 py-1.5 text-sm"
+                    placeholder="Name on card"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="cardNumber"
+                    class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Card Number</label
+                  >
+                  <input
+                    id="cardNumber"
+                    type="text"
+                    inputmode="numeric"
+                    class="w-full border border-pink-300 rounded-lg px-2.5 py-1.5 text-sm"
+                    placeholder="1234 5678 9012 3456"
+                  />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label
+                      for="cardCsv"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                      >CSV / CVV</label
+                    >
+                    <input
+                      id="cardCsv"
+                      type="text"
+                      inputmode="numeric"
+                      class="w-full border border-pink-300 rounded-lg px-2.5 py-1.5 text-sm"
+                      placeholder="123"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="cardDate"
+                      class="block text-xs font-semibold text-slate-700 mb-1"
+                      >Expiry Date</label
+                    >
+                    <input
+                      id="cardDate"
+                      type="text"
+                      class="w-full border border-pink-300 rounded-lg px-2.5 py-1.5 text-sm"
+                      placeholder="MM/YY"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shared Payment Action Button -->
+              <button
+                id="confirmPaymentBtn"
+                type="button"
+                class="w-full bg-pink-500 hover:bg-pink-600 disabled:bg-emerald-600 disabled:text-white disabled:opacity-100 text-white font-bold py-2 rounded-lg cursor-pointer disabled:cursor-default transition-colors"
+              >
+                payment
+              </button>
+            </div>
+
+            <div
+              class="border-t border-pink-200 pt-3 flex justify-between items-center text-lg font-bold"
+            >
+              <span>Total:</span>
+              <span id="cartTotal" class="text-pink-600">$0.00</span>
+            </div>
+
+            <p
+              id="checkoutError"
+              class="hidden text-sm text-rose-600 font-medium"
+            ></p>
+
+            <button
+              id="placeOrderBtn"
+              type="submit"
+              class="w-full bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-lg cursor-pointer transition-colors"
+            >
+              Place Order
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+
     <footer class="bg-pink-400 h-[90px]">
       <div class="flex justify-center text-white">
         <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
@@ -161,6 +395,249 @@
           dropdownMenu.classList.add("hidden");
         }
       });
+
+      const CART_KEY = "flamingo_cart";
+      const cartItemsContainer = document.getElementById("cartItemsContainer");
+      const cartTotalEl = document.getElementById("cartTotal");
+      const checkoutForm = document.getElementById("checkoutForm");
+      const placeOrderBtn = document.getElementById("placeOrderBtn");
+      const checkoutError = document.getElementById("checkoutError");
+      const orderSuccessBox = document.getElementById("orderSuccessBox");
+      const orderSummaryText = document.getElementById("orderSummaryText");
+      const rawUserId = localStorage.getItem("flamingo_user_id");
+      const userId = rawUserId ? Number(rawUserId) : null;
+      const paymentMethodSelect = document.getElementById("paymentMethod");
+      const codPaymentPanel = document.getElementById("codPaymentPanel");
+      const khqrPaymentPanel = document.getElementById("khqrPaymentPanel");
+      const cardPaymentPanel = document.getElementById("cardPaymentPanel");
+      const codFirstPaymentEl = document.getElementById("codFirstPayment");
+      const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+
+      let currentCartTotal = 0;
+      let isPaymentConfirmed = false;
+      let paymentStatus = "pending";
+
+      function getPaymentStatusForMethod(method) {
+        return method === "Cash on Delivery" ? "pending" : "paid";
+      }
+
+      function syncPlaceOrderState() {
+        const hasItems = readCart().length > 0;
+        placeOrderBtn.disabled = !hasItems || !isPaymentConfirmed;
+      }
+
+      function resetPaymentConfirmation() {
+        isPaymentConfirmed = false;
+        paymentStatus = getPaymentStatusForMethod(paymentMethodSelect.value);
+        confirmPaymentBtn.disabled = false;
+        confirmPaymentBtn.textContent = "payment";
+        syncPlaceOrderState();
+      }
+
+      function updatePaymentMethodUI() {
+        const method = paymentMethodSelect.value;
+        codPaymentPanel.classList.toggle("hidden", method !== "Cash on Delivery");
+        khqrPaymentPanel.classList.toggle("hidden", method !== "KHQR / Bank Transfer");
+        cardPaymentPanel.classList.toggle("hidden", method !== "Card");
+
+        const firstPayment = currentCartTotal / 2;
+        codFirstPaymentEl.textContent = `$${firstPayment.toFixed(2)}`;
+        resetPaymentConfirmation();
+      }
+
+      paymentMethodSelect.addEventListener("change", updatePaymentMethodUI);
+
+      confirmPaymentBtn.addEventListener("click", () => {
+        checkoutError.classList.add("hidden");
+
+        if (readCart().length === 0) {
+          checkoutError.textContent = "Your cart is empty.";
+          checkoutError.classList.remove("hidden");
+          return;
+        }
+
+        if (paymentMethodSelect.value === "Card") {
+          const cardName = document.getElementById("cardName").value.trim();
+          const cardNumber = document.getElementById("cardNumber").value.trim();
+          const cardCsv = document.getElementById("cardCsv").value.trim();
+          const cardDate = document.getElementById("cardDate").value.trim();
+
+          if (!cardName || !cardNumber || !cardCsv || !cardDate) {
+            checkoutError.textContent =
+              "Please fill in card name, card number, CSV, and date.";
+            checkoutError.classList.remove("hidden");
+            return;
+          }
+        }
+
+        paymentStatus = getPaymentStatusForMethod(paymentMethodSelect.value);
+        isPaymentConfirmed = true;
+        confirmPaymentBtn.disabled = true;
+        confirmPaymentBtn.textContent = "paid";
+        syncPlaceOrderState();
+    });
+
+      function readCart() {
+        try {
+          const data = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeCart(items) {
+        localStorage.setItem(CART_KEY, JSON.stringify(items));
+      }
+
+      function renderCheckoutCart() {
+        const cart = readCart();
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = `
+        <div class="text-center py-8 text-slate-500">
+          <p class="mb-3">Your cart is empty.</p>
+          <a href="/sale" class="inline-block bg-pink-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-pink-700">
+            Browse Books
+          </a>
+        </div>
+      `;
+          cartTotalEl.textContent = "$0.00";
+          placeOrderBtn.disabled = true;
+          currentCartTotal = 0;
+          codFirstPaymentEl.textContent = "$0.00";
+          resetPaymentConfirmation();
+          return;
+        }
+
+        let total = 0;
+
+        cartItemsContainer.innerHTML = cart
+          .map((item) => {
+            const subtotal = Number(item.price) * Number(item.quantity);
+            total += subtotal;
+            return `
+          <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-3" data-id="${item.product_id}">
+            <div class="flex items-center gap-3">
+              <img src="${item.image_url}" alt="${item.product_name}" class="w-14 h-20 object-cover rounded bg-pink-50" />
+              <div>
+                <h3 class="font-bold text-slate-800">${item.product_name}</h3>
+                <p class="text-sm text-pink-600 font-semibold">$${Number(item.price).toFixed(2)} each</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="qty-dec px-2.5 py-1 rounded bg-pink-100 text-pink-700 font-bold cursor-pointer">-</button>
+              <span class="font-semibold w-6 text-center">${item.quantity}</span>
+              <button type="button" class="qty-inc px-2.5 py-1 rounded bg-pink-100 text-pink-700 font-bold cursor-pointer">+</button>
+              <button type="button" class="qty-remove ml-2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+        
+        cartTotalEl.textContent = `$${total.toFixed(2)}`;
+        currentCartTotal = total;
+        codFirstPaymentEl.textContent = `$${(total / 2).toFixed(2)}`;
+        syncPlaceOrderState();
+      }
+
+      cartItemsContainer.addEventListener("click", (e) => {
+        const row = e.target.closest("[data-id]");
+        if (!row) return;
+        const id = row.dataset.id;
+        let cart = readCart();
+        const idx = cart.findIndex((i) => String(i.product_id) === String(id));
+        if (idx === -1) return;
+
+        if (e.target.closest(".qty-inc")) {
+          const maxStock = Number(cart[idx].stock_quantity ?? 999);
+          if (cart[idx].quantity < maxStock) {
+            cart[idx].quantity += 1;
+          }
+        } else if (e.target.closest(".qty-dec")) {
+          cart[idx].quantity -= 1;
+          if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+        } else if (e.target.closest(".qty-remove")) {
+          cart.splice(idx, 1);
+        } else {
+          return;
+        }
+
+        writeCart(cart);
+        renderCheckoutCart();
+        resetPaymentConfirmation();
+      });
+
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        writeCart([]);
+        renderCheckoutCart();
+        resetPaymentConfirmation();
+      });
+
+      checkoutForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        checkoutError.classList.add("hidden");
+
+        const cart = readCart();
+        if (cart.length === 0) return;
+        if (!isPaymentConfirmed) return;
+
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.textContent = "Processing...";
+
+        try {
+          const response = await fetch("/api/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: Number.isInteger(userId) && userId > 0 ? userId : null,
+              customer_name: document
+                .getElementById("customerName")
+                .value.trim(),
+              customer_email: document
+                .getElementById("customerEmail")
+                .value.trim(),
+              shipping_address: document
+                .getElementById("shippingAddress")
+                .value.trim(),
+              payment_method: document.getElementById("paymentMethod").value,
+              paymentstatus: paymentStatus,
+              items: cart.map((item) => ({
+                product_id: Number(item.product_id),
+                quantity: Number(item.quantity),
+              })),
+            }),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "Checkout failed.");
+          }
+
+          writeCart([]);
+          renderCheckoutCart();
+          checkoutForm.reset();
+          ["cardName", "cardNumber", "cardCsv", "cardDate"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          resetPaymentConfirmation();
+
+          orderSummaryText.textContent = `Order ${data.order.order_id} — Total: $${Number(data.order.total).toFixed(2)} (${data.order.payment_method}).`;
+          orderSuccessBox.classList.remove("hidden");
+        } catch (err) {
+          checkoutError.textContent = err.message;
+          checkoutError.classList.remove("hidden");
+          syncPlaceOrderState();
+        } finally {
+          placeOrderBtn.textContent = "Place Order";
+        }
+      });
+      
+      updatePaymentMethodUI();
+      renderCheckoutCart();
     </script>
   </body>
 </html>

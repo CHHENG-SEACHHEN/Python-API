@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
+from decimal import Decimal, ROUND_HALF_UP
 
 from database import get_db
 from schemas import UserSignup, UserSignin, CheckoutRequest
@@ -79,11 +80,11 @@ def search_books(
         if q.strip():
             search_term = f"%{q.strip()}%"
             cursor.execute(
-                "SELECT product_id, product_name, author, price, stock_quantity, image_url FROM products WHERE product_name LIKE %s OR author LIKE %s",
+                "SELECT product_id, product_name, author, price, stock_quantity, image_url, release_year, synopsis FROM products WHERE product_name LIKE %s OR author LIKE %s",
                 (search_term, search_term),
             )
         else:
-            cursor.execute("SELECT product_id, product_name, price, stock_quantity, image_url FROM products")
+            cursor.execute("SELECT product_id, product_name, price, stock_quantity, author, image_url, release_year, synopsis, type_name, description FROM vw_product_detail")
         return {"books": cursor.fetchall()}
     finally:
         cursor.close()
@@ -199,51 +200,119 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
     cursor = db.cursor(dictionary=True)
     try:
         db.start_transaction()
-        total_price = 0.0
+        total_amount = 0.0
         verified_items = []
 
+        # Lock and verify products + stock
         for item in order.items:
             cursor.execute(
-                "SELECT id, title, price, stock FROM books WHERE id = %s FOR UPDATE",
-                (item.book_id,),
+                """
+                SELECT product_id, product_name, price, stock_quantity
+                FROM products
+                WHERE product_id = %s
+                FOR UPDATE
+                """,
+                (item.product_id,),
             )
             book = cursor.fetchone()
 
             if not book:
-                raise HTTPException(status_code=404, detail=f"Book ID {item.book_id} not found")
-            if book["stock"] < item.quantity:
-                raise HTTPException(status_code=400, detail=f"Not enough stock for '{book['title']}'")
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Product ID {item.product_id} not found",
+                )
+            if int(book["stock_quantity"] or 0) < item.quantity:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Not enough stock for '{book['product_name']}'",
+                )
 
-            item_total = float(book["price"]) * item.quantity
-            total_price += item_total
-            verified_items.append((book["id"], item.quantity, float(book["price"])))
+            unit_price = float(book["price"])
+            subtotal = round(unit_price * item.quantity, 2)
+            total_amount = round(total_amount + subtotal, 2)
+            verified_items.append(
+                (book["product_id"], item.quantity, subtotal)
+            )
 
+        # If user_id is provided, ensure it exists in users; otherwise leave None or resolve a default user
+        resolved_user_id = order.user_id
+        if resolved_user_id is not None:
+            cursor.execute(
+                "SELECT user_id FROM users WHERE user_id = %s",
+                (resolved_user_id,),
+            )
+            if not cursor.fetchone():
+                raise HTTPException(status_code=400, detail="Invalid user_id")
+
+        # Insert into orders
         cursor.execute(
-            "INSERT INTO orders (user_id, total_price) VALUES (%s, %s)",
-            (order.user_id, total_price),
+            """
+            INSERT INTO orders (user_id, order_date, order_status, total_price)
+            VALUES (%s, NOW(), %s, %s)
+            """,
+            (resolved_user_id, "Pending", round(total_amount)),
         )
         order_id = cursor.lastrowid
 
-        for book_id, qty, price in verified_items:
+        first_order_detail_id = None
+
+        # Insert into order_details and update products.stock_quantity
+        for product_id, quantity, subtotal in verified_items:
             cursor.execute(
-                "INSERT INTO order_items (order_id, book_id, quantity, price_at_purchase) VALUES (%s, %s, %s, %s)",
-                (order_id, book_id, qty, price),
+                """
+                INSERT INTO order_details (orders_order_id, quantity, sub_total, product_id)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (order_id, quantity, subtotal, product_id),
             )
+            if first_order_detail_id is None:
+                first_order_detail_id = cursor.lastrowid
+
             cursor.execute(
-                "UPDATE books SET stock = stock - %s WHERE id = %s",
-                (qty, book_id),
+                """
+                UPDATE products
+                SET stock_quantity = stock_quantity - %s
+                WHERE product_id = %s
+                """,
+                (quantity, product_id),
+            )
+
+        # Insert payment record linked to order_details
+        resolved_payment_status = (
+            "paid"
+            if order.payment_method in ("KHQR / Bank Transfer", "Card")
+            and order.paymentstatus == "paid"
+            else "pending"
+        )
+
+        # Insert payment record linked to order_details
+        if first_order_detail_id is not None:
+            cursor.execute(
+                """
+                INSERT INTO payments (
+                    payment_method, payment_date, paymentstatus, order_details_order_detail_id
+                )
+                VALUES (%s, NOW(), %s, %s)
+                """,
+                (order.payment_method, resolved_payment_status, first_order_detail_id),
             )
 
         db.commit()
         return {
             "message": "Checkout successful",
-            "order_id": order_id,
-            "total_price": round(total_price, 2),
+            "order": {
+                "order_id": order_id,
+                "total": total_amount,
+                "payment_method": order.payment_method,
+            },
         }
 
     except HTTPException:
         db.rollback()
         raise
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))

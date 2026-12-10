@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Users List</title>
+    <title>Flamingo - Sign In</title>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
       rel="stylesheet"
@@ -18,12 +18,12 @@
   </head>
   <body class="min-h-screen flex flex-col">
     <header class="w-full p-4">
-      <i class="fa-solid fa-arrow-left-long text-pink-600 mr-4"></i>
       <a
         href="/"
-        class="inline-flex items-center text-pink-600 font-bold text-lg hover:underline"
+        class="inline-flex items-center text-pink-600 font-bold text-lg"
       >
-        Back to Home
+        <i class="fa-solid fa-arrow-left-long mr-4"></i>
+        <span class="hover:underline">Back to Home</span>
       </a>
     </header>
     <!-- Login container -->
@@ -857,6 +857,18 @@
               localStorage.setItem(
                 "flamingo_user_id",
                 String(data.user.user_id),
+              );
+              localStorage.setItem(
+                "flamingo_user_type_id",
+                String(data.user.user_type_id ?? 1),
+              );
+              localStorage.setItem(
+                "flamingo_user_name",
+                data.user.user_name || "",
+              );
+              localStorage.setItem(
+                "flamingo_user_email",
+                data.user.email || "",
               );
             }
             alert(data.message);

@@ -69,6 +69,18 @@ def cashier_dashboard(request: Request):
 def user_dashboard(request: Request):
     return templates.TemplateResponse(request, "home.html", {})
 
+@app.get("/account")
+def account_page(request: Request):
+    return templates.TemplateResponse(request, "account.html", {})
+
+@app.get("/admin")
+def admin_page(request: Request):
+    return templates.TemplateResponse(request, "admin.html", {})
+
+@app.get("/cashier")
+def cashier_page(request: Request):
+    return templates.TemplateResponse(request, "cashier.html", {})
+
 # --- API Endpoints ---
 @app.get("/api/books")
 def search_books(
@@ -160,14 +172,13 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
-            "SELECT user_id, user_name, email, password FROM users WHERE user_name = %s",
+            "SELECT user_id, user_type_id, user_name, email, password FROM users WHERE user_name = %s",
             (credentials.username,),
         )
         user = cursor.fetchone()
     finally:
         cursor.close()
 
-    # Supports bcrypt hashes; falls back to plain-text check only if legacy row isn't hashed yet
     stored_pw = user["password"] if user else ""
     is_valid = (
         verify_password(credentials.password, stored_pw)
@@ -186,6 +197,7 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
         "token_type": "bearer",
         "user": {
             "user_id": user["user_id"],
+            "user_type_id": user["user_type_id"],
             "user_name": user["user_name"],
             "email": user["email"],
         },
@@ -234,15 +246,17 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
                 (book["product_id"], item.quantity, subtotal)
             )
 
-        # If user_id is provided, ensure it exists in users; otherwise leave None or resolve a default user
+        # Require a signed-in user_id and ensure it exists in users
         resolved_user_id = order.user_id
-        if resolved_user_id is not None:
-            cursor.execute(
-                "SELECT user_id FROM users WHERE user_id = %s",
-                (resolved_user_id,),
-            )
-            if not cursor.fetchone():
-                raise HTTPException(status_code=400, detail="Invalid user_id")
+        if not resolved_user_id:
+            raise HTTPException(status_code=401, detail="Please sign in first.")
+
+        cursor.execute(
+            "SELECT user_id FROM users WHERE user_id = %s",
+            (resolved_user_id,),
+        )
+        if not cursor.fetchone():
+            raise HTTPException(status_code=400, detail="Invalid user_id")
 
         # Insert into orders
         cursor.execute(

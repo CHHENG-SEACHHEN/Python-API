@@ -23,8 +23,8 @@ class CheckoutItem(BaseModel):
 
 class CheckoutRequest(BaseModel):
     user_id: Optional[int] = None
-    customer_name: str
-    customer_email: str
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
     shipping_address: str
     payment_method: str
     paymentstatus: Literal["Pending", "Paid"] = "Pending"

@@ -17,13 +17,13 @@
       referrerpolicy="no-referrer"
     />
   </head>
-  <body>
+  <body class="min-h-screen flex flex-col">
     <!-- Header -->
     <header
-      class="bg-pink-400 h-[90px] p-2 lg:flex sm:justify-between sm:items-center"
+      class="bg-pink-400 h-[90px] px-2 flex items-center justify-between lg:items-stretch"
     >
       <div
-        class="max-lg:flex max-lg:justify-between sm:flex sm:items-center max-sm:items-center"
+        class="w-full lg:w-auto flex items-center justify-between lg:justify-start"
       >
         <div class="sm:float-left">
           <a href="/">
@@ -62,11 +62,10 @@
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center gap-1 text-pink-100 transition-colors font-semibold hover:text-white p-1.5 rounded-lg cursor-pointer"
+              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
               title="Account"
             >
-              <i class="fa-solid fa-user-check fa-lg"></i>
-              <i class="fa-solid fa-chevron-down text-xs"></i>
+              <i class="fa-solid fa-user text-lg"></i>
             </button>
 
             <div
@@ -80,6 +79,24 @@
               >
                 <i class="fa-solid fa-user w-4 text-pink-500"></i>
                 <span>Account</span>
+              </a>
+
+              <a
+                href="/admin"
+                role="menuitem"
+                class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+                <span>Admin</span>
+              </a>
+
+              <a
+                href="/cashier"
+                role="menuitem"
+                class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+                <span>Cashier</span>
               </a>
 
               <button
@@ -140,31 +157,31 @@
           </ul>
         </nav>
       </div>
-      <div class="max-lg:hidden float-right">
-        <nav>
+      <div class="max-lg:hidden h-full pr-2">
+        <nav class="flex items-center h-full">
           <a
             href="/"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Home</a
           >
           <a
             href="/about"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >About</a
           >
           <a
             href="/sale"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Sales</a
           >
           <a
             href="/contact"
-            class="text-white mx-4 py-[32px] transition-colors font-semibold border-b-4 border-white"
+            class="inline-flex items-center h-full px-4 text-white transition-colors font-semibold border-b-4 border-white"
             >Contact</a
           >
           <a
             href="/checkout"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Checkout</a
           >
           <a
@@ -177,12 +194,10 @@
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center gap-1.5 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200 cursor-pointer"
+              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
               title="Account"
             >
-              <i class="fa-solid fa-user-check"></i>
-              <span>Account</span>
-              <i class="fa-solid fa-chevron-down text-xs ml-0.5"></i>
+              <i class="fa-solid fa-user text-lg"></i>
             </button>
 
             <div
@@ -196,6 +211,24 @@
               >
                 <i class="fa-solid fa-user w-4 text-pink-500"></i>
                 <span>Account</span>
+              </a>
+
+              <a
+                href="/admin"
+                role="menuitem"
+                class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+                <span>Admin</span>
+              </a>
+
+              <a
+                href="/cashier"
+                role="menuitem"
+                class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+                <span>Cashier</span>
               </a>
 
               <button
@@ -212,154 +245,159 @@
       </div>
     </header>
 
-    <div>
-      <h1 class="m-8 text-center font-bold text-pink-600 text-3xl">
-        About Us!
-      </h1>
-    </div>
+    <main class="flex-1">
+      <div>
+        <h1 class="m-8 text-center font-bold text-pink-600 text-3xl">
+          About Us!
+        </h1>
+      </div>
 
-    <div class="m-6 lg:max-w-200 lg:mx-auto">
-      <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
-        <div
-          class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
-        >
-          Our Socials
-        </div>
-        <div class="pt-4">
-          <div class="h-6.5 my-1.5">
-            <a href="#">
-              <img
-                src="/static/image/Facebook_logo_(square).png"
-                alt="Facebook_logo"
-                class="size-6.5 float-left mr-2"
-              />
-              <span
-                class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
-                >Flamingo Sawin Bookstore</span
-              >
-            </a>
+      <div class="m-6 lg:max-w-200 lg:mx-auto">
+        <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
+          <div
+            class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
+          >
+            Our Socials
           </div>
-          <div class="h-6.5 my-1.5">
-            <a href="#">
-              <img
-                src="/static/image/Instagram_logo_2022.svg.webp"
-                alt="Instagram_logo"
-                class="size-6.5 float-left mr-2"
-              />
-              <span
-                class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
-                >@flamingoswain</span
-              >
-            </a>
-          </div>
-          <div class="h-6.5 my-1.5">
-            <a href="#">
-              <img
-                src="/static/image/Tiktok_icon.svg.webp"
-                alt="Tiktok_logo"
-                class="size-6.5 float-left mr-2"
-              />
-              <span
-                class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
-                >@flamingoswain</span
-              >
-            </a>
-          </div>
-          <div class="h-6.5 my-1.5">
-            <a href="#">
-              <img
-                src="/static/image/new-2023-twitter-logo-x-icon-design_1017-45418.avif"
-                alt="Twitter_logo"
-                class="size-6.5 float-left mr-2"
-              />
-              <span
-                class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
-                >@flamingoswainbook</span
-              >
-            </a>
-          </div>
-          <div class="h-6.5 my-1.5">
-            <a href="#">
-              <img
-                src="/static/image/Telegram_logo.svg.webp"
-                alt="Telegram_logo"
-                class="size-6.5 float-left mr-2"
-              />
-              <span
-                class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
-                >@flamingoswain / 060 666 889</span
-              >
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
-        <div
-          class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
-        >
-          Our location
-        </div>
-        <span>CHHENG SEACHHEN on St 237 in Phnom Penh</span>
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.8403536694614!2d104.89910711016582!3d11.563300044140835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31095110f133c193%3A0x47efb8498e72d985!2sCHHENG%20SEACHHEN!5e0!3m2!1sen!2skh!4v1796783111521!5m2!1sen!2skh"
-          width="600"
-          height="450"
-          style="border: 0"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-        ></iframe>
-      </div>
-      <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
-        <div
-          class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
-        >
-          Contact Support
-        </div>
-        <div>
-          <p>
-            If there's any technical issues within the website, lost item,
-            failed payment
-          </p>
-          <p>Please contact our support team:</p>
-          <p>support@flamingoswainbook.com</p>
-          <br />
-          <p>or send us a message here:</p>
-          <div class="m-2 p-2">
-            <div>
-              <label for="supportEmail" class="text-pink-600 font-semibold">
-                Your Email ౨ৎ ⋆｡˚
-              </label>
-              <input
-                id="supportEmail"
-                type="email"
-                class="border border-pink-400 w-full rounded-lg h-10 p-2 mb-2"
-                placeholder="support@flamingoswainbook.com"
-              />
+          <div class="pt-4">
+            <div class="h-6.5 my-1.5">
+              <a href="#">
+                <img
+                  src="/static/image/Facebook_logo_(square).png"
+                  alt="Facebook_logo"
+                  class="size-6.5 float-left mr-2"
+                />
+                <span
+                  class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
+                  >Flamingo Sawin Bookstore</span
+                >
+              </a>
             </div>
-            <div>
-              <label for="supportMessage" class="text-pink-600 font-semibold"
-                >Your Message ౨ৎ ⋆｡˚</label
-              >
-              <textarea
-                id="supportMessage"
-                type="text"
-                class="w-full border border-pink-400 rounded-lg p-2"
-                placeholder="Enter your message here..."
-              ></textarea>
+            <div class="h-6.5 my-1.5">
+              <a href="#">
+                <img
+                  src="/static/image/Instagram_logo_2022.svg.webp"
+                  alt="Instagram_logo"
+                  class="size-6.5 float-left mr-2"
+                />
+                <span
+                  class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
+                  >@flamingoswain</span
+                >
+              </a>
             </div>
-            <button
-              id="submitSupport"
-              class="w-full bg-pink-400 h-10 rounded-lg text-white font-bold mt-2 hover:bg-pink-500 hover:cursor-pointer"
-            >
-              Submit
-            </button>
+            <div class="h-6.5 my-1.5">
+              <a href="#">
+                <img
+                  src="/static/image/Tiktok_icon.svg.webp"
+                  alt="Tiktok_logo"
+                  class="size-6.5 float-left mr-2"
+                />
+                <span
+                  class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
+                  >@flamingoswain</span
+                >
+              </a>
+            </div>
+            <div class="h-6.5 my-1.5">
+              <a href="#">
+                <img
+                  src="/static/image/new-2023-twitter-logo-x-icon-design_1017-45418.avif"
+                  alt="Twitter_logo"
+                  class="size-6.5 float-left mr-2"
+                />
+                <span
+                  class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
+                  >@flamingoswainbook</span
+                >
+              </a>
+            </div>
+            <div class="h-6.5 my-1.5">
+              <a href="#">
+                <img
+                  src="/static/image/Telegram_logo.svg.webp"
+                  alt="Telegram_logo"
+                  class="size-6.5 float-left mr-2"
+                />
+                <span
+                  class="hover:text-pink-600 hover:text-shadow-pink-200 hover:text-shadow-md"
+                  >@flamingoswain / 060 666 889</span
+                >
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
+          <div
+            class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
+          >
+            Our location
+          </div>
+          <span>CHHENG SEACHHEN on St 237 in Phnom Penh</span>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.8403536694614!2d104.89910711016582!3d11.563300044140835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31095110f133c193%3A0x47efb8498e72d985!2sCHHENG%20SEACHHEN!5e0!3m2!1sen!2skh!4v1796783111521!5m2!1sen!2skh"
+            width="600"
+            height="450"
+            style="border: 0"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
+        <div class="border-[3px] border-pink-400 p-4 rounded-lg shadow-xl mb-4">
+          <div
+            class="pl-4 border-l-4 border-pink-400 rounded font-bold text-pink-600 text-lg my-2"
+          >
+            Contact Support
+          </div>
+          <div>
+            <p>
+              If there's any technical issues within the website, lost item,
+              failed payment
+            </p>
+            <p>Please contact our support team:</p>
+            <p>support@flamingoswainbook.com</p>
+            <br />
+            <p>or send us a message here:</p>
+            <div class="m-2 p-2">
+              <div>
+                <label for="supportEmail" class="text-pink-600 font-semibold">
+                  Your Email ౨ৎ ⋆｡˚
+                </label>
+                <input
+                  id="supportEmail"
+                  type="email"
+                  class="border border-pink-400 w-full rounded-lg h-10 p-2 mb-2"
+                  placeholder="support@flamingoswainbook.com"
+                />
+              </div>
+              <div>
+                <label for="supportMessage" class="text-pink-600 font-semibold"
+                  >Your Message ౨ৎ ⋆｡˚</label
+                >
+                <textarea
+                  id="supportMessage"
+                  maxlength="1000"
+                  class="w-full border border-pink-400 rounded-lg p-2 h-32 min-h-10 max-h-64 resize-y"
+                  placeholder="Enter your message here..."
+                ></textarea>
+                <p class="text-xs text-right text-slate- 500 mt-1">
+                  <span id="charCount">0</span> / 1000
+                </p>
+              </div>
+              <button
+                id="submitSupport"
+                class="w-full bg-pink-400 h-10 rounded-lg text-white font-bold mt-2 hover:bg-pink-500 hover:cursor-pointer"
+              >
+                Submit
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
 
-    <footer class="bg-pink-400 h-[90px]">
+    <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
       <div class="flex justify-center text-white">
         <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
       </div>
@@ -401,16 +439,37 @@
         );
       }
 
+      function setMenuItemVisibility(elements, shouldShow) {
+        elements.forEach((el) => {
+          if (shouldShow) {
+            el.classList.remove("hidden");
+            el.style.display = "flex";
+          } else {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          }
+        });
+      }
+
       function updateAuthUI() {
         const rawUserId = localStorage.getItem("flamingo_user_id");
+        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
         const isSignedIn = Boolean(
           rawUserId &&
-            rawUserId.trim() !== "" &&
-            rawUserId !== "null" &&
-            rawUserId !== "undefined",
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
         );
+        const userTypeId =
+          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
+        const canSeeAdmin = userTypeId === "2";
+        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+
         const loginLinks = document.querySelectorAll(".auth-login-link");
         const signedInLinks = document.querySelectorAll(".auth-signed-in");
+        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
+        const cashierMenuItems =
+          document.querySelectorAll(".cashier-menu-item");
 
         if (isSignedIn) {
           loginLinks.forEach((el) => {
@@ -432,6 +491,9 @@
             el.style.display = "none";
           });
         }
+
+        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
+        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
       }
 
       accountMenuBtns.forEach((btn) => {
@@ -469,10 +531,18 @@
       signOutBtns.forEach((btn) => {
         btn.addEventListener("click", async () => {
           localStorage.removeItem("flamingo_user_id");
+          localStorage.removeItem("flamingo_user_type_id");
           updateAuthUI();
           // Optional: redirect after sign-out
           // window.location.href = "/";
         });
+      });
+
+      const supportMessage = document.getElementById("supportMessage");
+      const charCount = document.getElementById("charCount");
+
+      supportMessage.addEventListener("input", () => {
+        charCount.textContent = supportMessage.value.length;
       });
 
       updateAuthUI();

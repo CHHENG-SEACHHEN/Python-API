@@ -277,13 +277,20 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
                 (quantity, product_id),
             )
 
-        # Insert payment record linked to order_details
-        resolved_payment_status = (
-            "paid"
-            if order.payment_method in ("KHQR / Bank Transfer", "Card")
-            and order.paymentstatus == "paid"
-            else "pending"
-        )
+        # Determine payment status based on payment method
+        payment_method = (order.payment_method or "").strip()
+
+        if payment_method == "Cash on Delivery":
+            resolved_payment_status = "Pending"
+
+        elif payment_method in ("KHQR / Bank Transfer", "Card"):
+            resolved_payment_status = "Paid"
+
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid payment method"
+            )
 
         # Insert payment record linked to order_details
         if first_order_detail_id is not None:

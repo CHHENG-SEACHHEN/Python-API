@@ -27,5 +27,5 @@ class CheckoutRequest(BaseModel):
     customer_email: str
     shipping_address: str
     payment_method: str
-    paymentstatus: Literal["pending", "paid"] = "pending"
+    paymentstatus: Literal["Pending", "Paid"] = "Pending"
     items: list[CheckoutItem]

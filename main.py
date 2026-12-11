@@ -172,8 +172,8 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
-            "SELECT user_id, user_type_id, user_name, email, password FROM users WHERE user_name = %s",
-            (credentials.username,),
+            "SELECT user_id, user_type_id, user_name, email, password FROM users WHERE user_name = %s OR email = %s",
+            (credentials.username, credentials.email),
         )
         user = cursor.fetchone()
     finally:

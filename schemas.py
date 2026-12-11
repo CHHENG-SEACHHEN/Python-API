@@ -10,6 +10,7 @@ class UserSignup(BaseModel):
 
 class UserSignin(BaseModel):
     username: str
+    email: str
     password: str
     agreed: bool = False
 

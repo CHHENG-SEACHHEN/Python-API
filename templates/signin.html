@@ -834,6 +834,7 @@
     <script>
       async function sendAuthData(endpoint) {
         const username = document.getElementById("userName").value;
+        const email = document.getElementById("userName").value;
         const password = document.getElementById("userPassword").value;
         const isAgreed = document.getElementById("termAgreement").checked;
 
@@ -845,6 +846,7 @@
             },
             body: JSON.stringify({
               username: username,
+              email: email,
               password: password,
               agreed: isAgreed,
             }),

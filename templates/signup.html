@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Sign Up</title>
+    <title>Flamingo - Sign Up</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
@@ -17,12 +17,12 @@
   </head>
   <body class="min-h-screen flex flex-col">
     <header class="w-full p-4">
-      <i class="fa-solid fa-arrow-left-long text-pink-600 mr-4"></i>
       <a
         href="/"
-        class="inline-flex items-center text-pink-600 font-bold text-lg hover:underline"
+        class="inline-flex items-center text-pink-600 font-bold text-lg"
       >
-        Back to Home
+        <i class="fa-solid fa-arrow-left-long mr-4"></i>
+        <span class="hover:underline">Back to Home</span>
       </a>
     </header>
     <!-- Create account container -->
@@ -109,7 +109,7 @@
               id="signUP"
               class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg font-bold w-full"
             >
-              Sign In
+              Sign Up
             </button>
           </div>
           <div class="p-2 text-sm text-center">

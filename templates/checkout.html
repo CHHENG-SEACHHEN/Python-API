@@ -17,13 +17,13 @@
       referrerpolicy="no-referrer"
     />
   </head>
-  <body>
+  <body class="min-h-screen flex flex-col">
     <!-- Header -->
     <header
-      class="bg-pink-400 h-[90px] p-2 lg:flex sm:justify-between sm:items-center"
+      class="bg-pink-400 h-[90px] px-2 flex items-center justify-between lg:items-stretch"
     >
       <div
-        class="max-lg:flex max-lg:justify-between sm:flex sm:items-center max-sm:items-center"
+        class="w-full lg:w-auto flex items-center justify-between lg:justify-start"
       >
         <div class="sm:float-left">
           <a href="/">
@@ -44,14 +44,71 @@
         <div class="flex items-center lg:hidden">
           <button
             id="menuToggle"
+            type="button"
             title="Pages"
-            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3"
+            class="fa-solid fa-bars text-[24px] rounded-lg hover:bg-gray-300 text-pink-800 mr-3 cursor-pointer"
           ></button>
+
           <a
             href="/login"
-            class="text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
-            ><i class="fa-solid fa-circle-user fa-2xl"></i
-          ></a>
+            class="auth-login-link text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
+            title="Log in"
+          >
+            <i class="fa-solid fa-circle-user fa-2xl"></i>
+          </a>
+
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              title="Account"
+            >
+              <i class="fa-solid fa-user text-lg"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <a
+                href="/admin"
+                role="menuitem"
+                class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+                <span>Admin</span>
+              </a>
+
+              <a
+                href="/cashier"
+                role="menuitem"
+                class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+                <span>Cashier</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div>
@@ -100,43 +157,95 @@
           </ul>
         </nav>
       </div>
-      <div class="max-lg:hidden float-right">
-        <nav>
+      <div class="max-lg:hidden h-full pr-2">
+        <nav class="flex items-center h-full">
           <a
             href="/"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Home</a
           >
           <a
             href="/about"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >About</a
           >
           <a
             href="/sale"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Sales</a
           >
           <a
             href="/contact"
-            class="text-gray-200 mx-4 py-[32px] transition-colors font-semibold hover:underline hover:text-white"
+            class="inline-flex items-center h-full px-4 text-gray-200 transition-colors font-semibold hover:text-white"
             >Contact</a
           >
           <a
             href="/checkout"
-            class="text-white mx-4 py-[32px] transition-colors font-semibold border-b-4 border-white"
+            class="inline-flex items-center h-full px-4 text-white transition-colors font-semibold border-b-4 border-white"
             >Checkout</a
           >
           <a
             href="/login"
-            class="text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
+          <div class="auth-signed-in hidden relative inline-block text-left">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              title="Account"
+            >
+              <i class="fa-solid fa-user text-lg"></i>
+            </button>
+
+            <div
+              role="menu"
+              class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+            >
+              <a
+                href="/account"
+                role="menuitem"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-user w-4 text-pink-500"></i>
+                <span>Account</span>
+              </a>
+
+              <a
+                href="/admin"
+                role="menuitem"
+                class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+                <span>Admin</span>
+              </a>
+
+              <a
+                href="/cashier"
+                role="menuitem"
+                class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+              >
+                <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+                <span>Cashier</span>
+              </a>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-8 min-h-[calc(100vh-180px)]">
+    <main class="max-w-5xl mx-auto px-4 py-8 min-h-[calc(100vh-180px)] flex-1">
       <h1 class="text-3xl font-bold text-pink-600 mb-6 text-center">
         Checkout
       </h1>
@@ -154,6 +263,24 @@
           class="inline-block bg-pink-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-pink-700"
         >
           Continue Shopping
+        </a>
+      </div>
+
+      <!-- Shown only when the user is NOT signed in -->
+      <div
+        id="signInPromptBox"
+        class="hidden max-w-md mx-auto border-2 border-pink-300 bg-pink-50 rounded-xl p-6 text-center shadow-sm"
+      >
+        <i class="fa-solid fa-circle-user text-4xl text-pink-500 mb-3"></i>
+        <h2 class="text-xl font-bold text-pink-600 mb-2">Sign In Required</h2>
+        <p class="text-slate-600 mb-5">
+          Please sign in to your account before placing an order.
+        </p>
+        <a
+          href="/login"
+          class="inline-block bg-pink-600 hover:bg-pink-700 text-white font-bold px-6 py-2.5 rounded-lg transition-colors"
+        >
+          Go to Sign In
         </a>
       </div>
 
@@ -183,36 +310,6 @@
         >
           <h2 class="text-xl font-bold text-pink-600 mb-4">Order Details</h2>
           <form id="checkoutForm" class="space-y-4">
-            <div>
-              <label
-                for="customerName"
-                class="block text-sm font-semibold text-slate-700 mb-1"
-                >Full Name</label
-              >
-              <input
-                id="customerName"
-                type="text"
-                required
-                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
-                placeholder="Jane Doe"
-              />
-            </div>
-
-            <div>
-              <label
-                for="customerEmail"
-                class="block text-sm font-semibold text-slate-700 mb-1"
-                >Email</label
-              >
-              <input
-                id="customerEmail"
-                type="email"
-                required
-                class="w-full border border-pink-300 rounded-lg px-3 py-2 bg-white"
-                placeholder="jane@example.com"
-              />
-            </div>
-
             <div>
               <label
                 for="shippingAddress"
@@ -252,7 +349,10 @@
               class="border border-pink-200 rounded-lg p-3 bg-white space-y-3"
             >
               <!-- Cash on Delivery -->
-              <div id="codPaymentPanel" class="space-y-2 text-sm text-slate-700">
+              <div
+                id="codPaymentPanel"
+                class="space-y-2 text-sm text-slate-700"
+              >
                 <p class="font-semibold text-pink-600">
                   1st Payment (50% of Total):
                   <span id="codFirstPayment">$0.00</span>
@@ -340,9 +440,9 @@
               <button
                 id="confirmPaymentBtn"
                 type="button"
-                class="w-full bg-pink-500 hover:bg-pink-600 disabled:bg-emerald-600 disabled:text-white disabled:opacity-100 text-white font-bold py-2 rounded-lg cursor-pointer disabled:cursor-default transition-colors"
+                class="w-full bg-pink-500 hover:bg-pink-600 disabled:opacity-50 disabled:bg-emerald-600 disabled:text-white disabled:opacity-100 text-white font-bold py-2 rounded-lg cursor-pointer disabled:cursor-not-allowed transition-colors"
               >
-                payment
+                Payment
               </button>
             </div>
 
@@ -370,7 +470,7 @@
       </div>
     </main>
 
-    <footer class="bg-pink-400 h-[90px]">
+    <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
       <div class="flex justify-center text-white">
         <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
       </div>
@@ -412,18 +512,37 @@
       const cardPaymentPanel = document.getElementById("cardPaymentPanel");
       const codFirstPaymentEl = document.getElementById("codFirstPayment");
       const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+      const shippingAddressInput = document.getElementById("shippingAddress");
 
       let currentCartTotal = 0;
       let isPaymentConfirmed = false;
-      let paymentStatus = "pending";
+      let paymentStatus = "Pending";
+
+      function hasShippingAddress() {
+        return Boolean(
+          shippingAddressInput && shippingAddressInput.value.trim().length > 0,
+        );
+      }
+
+      function syncPaymentButtonState() {
+        if (isPaymentConfirmed) {
+          confirmPaymentBtn.disabled = true;
+          confirmPaymentBtn.textContent = "Paid";
+          return;
+        }
+        confirmPaymentBtn.disabled =
+          readCart().length === 0 || !hasShippingAddress();
+        confirmPaymentBtn.textContent = "payment";
+      }
 
       function getPaymentStatusForMethod(method) {
-        return method === "Cash on Delivery" ? "pending" : "paid";
+        return method === "Cash on Delivery" ? "Pending" : "Paid";
       }
 
       function syncPlaceOrderState() {
         const hasItems = readCart().length > 0;
         placeOrderBtn.disabled = !hasItems || !isPaymentConfirmed;
+        syncPaymentButtonState();
       }
 
       function resetPaymentConfirmation() {
@@ -436,8 +555,14 @@
 
       function updatePaymentMethodUI() {
         const method = paymentMethodSelect.value;
-        codPaymentPanel.classList.toggle("hidden", method !== "Cash on Delivery");
-        khqrPaymentPanel.classList.toggle("hidden", method !== "KHQR / Bank Transfer");
+        codPaymentPanel.classList.toggle(
+          "hidden",
+          method !== "Cash on Delivery",
+        );
+        khqrPaymentPanel.classList.toggle(
+          "hidden",
+          method !== "KHQR / Bank Transfer",
+        );
         cardPaymentPanel.classList.toggle("hidden", method !== "Card");
 
         const firstPayment = currentCartTotal / 2;
@@ -447,12 +572,29 @@
 
       paymentMethodSelect.addEventListener("change", updatePaymentMethodUI);
 
+      shippingAddressInput.addEventListener("input", () => {
+        if (isPaymentConfirmed && !hasShippingAddress()) {
+          resetPaymentConfirmation();
+          return;
+        }
+        syncPaymentButtonState();
+      });
+
       confirmPaymentBtn.addEventListener("click", () => {
         checkoutError.classList.add("hidden");
 
         if (readCart().length === 0) {
           checkoutError.textContent = "Your cart is empty.";
           checkoutError.classList.remove("hidden");
+          return;
+        }
+
+        if (!hasShippingAddress()) {
+          checkoutError.textContent =
+            "Please enter your shipping address first.";
+          checkoutError.classList.remove("hidden");
+          shippingAddressInput.focus();
+          syncPaymentButtonState();
           return;
         }
 
@@ -473,9 +615,9 @@
         paymentStatus = getPaymentStatusForMethod(paymentMethodSelect.value);
         isPaymentConfirmed = true;
         confirmPaymentBtn.disabled = true;
-        confirmPaymentBtn.textContent = "paid";
+        confirmPaymentBtn.textContent = "Paid";
         syncPlaceOrderState();
-    });
+      });
 
       function readCart() {
         try {
@@ -536,7 +678,7 @@
         `;
           })
           .join("");
-        
+
         cartTotalEl.textContent = `$${total.toFixed(2)}`;
         currentCartTotal = total;
         codFirstPaymentEl.textContent = `$${(total / 2).toFixed(2)}`;
@@ -580,9 +722,14 @@
         e.preventDefault();
         checkoutError.classList.add("hidden");
 
+        const activeUserId = getSignedInUserId();
+        if (!activeUserId) {
+          updateCheckoutAccess();
+          return;
+        }
+
         const cart = readCart();
-        if (cart.length === 0) return;
-        if (!isPaymentConfirmed) return;
+        if (cart.length === 0 || !isPaymentConfirmed) return;
 
         placeOrderBtn.disabled = true;
         placeOrderBtn.textContent = "Processing...";
@@ -592,13 +739,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              user_id: Number.isInteger(userId) && userId > 0 ? userId : null,
-              customer_name: document
-                .getElementById("customerName")
-                .value.trim(),
-              customer_email: document
-                .getElementById("customerEmail")
-                .value.trim(),
+              user_id: activeUserId,
               shipping_address: document
                 .getElementById("shippingAddress")
                 .value.trim(),
@@ -635,9 +776,141 @@
           placeOrderBtn.textContent = "Place Order";
         }
       });
-      
+
       updatePaymentMethodUI();
       renderCheckoutCart();
+
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
+      }
+
+      function setMenuItemVisibility(elements, shouldShow) {
+        elements.forEach((el) => {
+          if (shouldShow) {
+            el.classList.remove("hidden");
+            el.style.display = "flex";
+          } else {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          }
+        });
+      }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
+        );
+        const userTypeId =
+          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
+        const canSeeAdmin = userTypeId === "2";
+        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
+        const cashierMenuItems =
+          document.querySelectorAll(".cashier-menu-item");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+
+        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
+        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+
+          closeAllAccountMenus();
+
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAllAccountMenus();
+        }
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          localStorage.removeItem("flamingo_user_id");
+          localStorage.removeItem("flamingo_user_type_id");
+          updateAuthUI();
+          updateCheckoutAccess();
+        });
+      });
+
+      function getSignedInUserId() {
+        const rawId = localStorage.getItem("flamingo_user_id");
+        const parsedId =
+          rawId && rawId !== "null" && rawId !== "undefined"
+            ? Number(rawId)
+            : null;
+        return Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
+      }
+
+      function updateCheckoutAccess() {
+        const isSignedIn = getSignedInUserId() !== null;
+        signInPromptBox.classList.toggle("hidden", isSignedIn);
+        checkoutGrid.classList.toggle("hidden", !isSignedIn);
+      }
+
+      updateAuthUI();
+      updateCheckoutAccess();
     </script>
   </body>
 </html>

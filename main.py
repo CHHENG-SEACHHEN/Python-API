@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from database import get_db
 from schemas import UserSignup, UserSignin, CheckoutRequest
-from security import hash_password, verify_password, create_access_token
+from security import hash_password, verify_password, create_access_token, UserRole, ROLE_REDIRECTS
 import mysql.connector
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -188,11 +188,14 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
 
     if not user or not is_valid:
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    
+    role = UserRole(user["user_type_id"])
+    redirect_url = ROLE_REDIRECTS.get(role, "/user_dashboard")
 
     token = create_access_token({"sub": str(user["user_id"]), "email": user["email"]})
     return {
         "message": "Login successful!",
-        "redirect": "/user_dashboard",
+        "redirect": redirect_url,
         "access_token": token,
         "token_type": "bearer",
         "user": {

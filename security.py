@@ -3,6 +3,7 @@ import jwt
 from datetime import datetime, timedelta, timezone
 from passlib.context import CryptContext
 from dotenv import load_dotenv
+from enum import IntEnum
 
 load_dotenv()
 
@@ -24,3 +25,13 @@ def create_access_token(data: dict) -> str:
     expire = datetime.now(timezone.utc) + timedelta(hours=24)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+class UserRole(IntEnum):
+    USER=1
+    ADMIN=2
+    CASHIER=3
+ROLE_REDIRECTS = {
+    UserRole.USER: "/user_dashboard",
+    UserRole.ADMIN: "/admin_dashboard",
+    UserRole.CASHIER: "/cashier_dashboard",
+}

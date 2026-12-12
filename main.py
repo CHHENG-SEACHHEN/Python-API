@@ -6,13 +6,18 @@ from fastapi.templating import Jinja2Templates
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 from decimal import Decimal, ROUND_HALF_UP
+from fastapi import Response
+from fastapi.responses import RedirectResponse
+import os
 
 from database import get_db
 from schemas import UserSignup, UserSignin, CheckoutRequest
-from security import hash_password, verify_password, create_access_token, UserRole, ROLE_REDIRECTS
+from security import hash_password, verify_password, create_access_token, verify_token
 import mysql.connector
 
 BASE_DIR = Path(__file__).resolve().parent
+COOKIE_NAME = "access_token"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 
 app = FastAPI(title="Mini Book Shop API") 
 
@@ -165,7 +170,7 @@ def signup(user: UserSignup, db=Depends(get_db)):
         )
 
 @app.post("/api/signin")
-def signin(credentials: UserSignin, db=Depends(get_db)):
+def signin(credentials: UserSignin, response: Response, db=Depends(get_db)):
     if not credentials.agreed:
         raise HTTPException(status_code=400, detail="Please agree to the Terms and conditions.")
 
@@ -189,14 +194,22 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
     if not user or not is_valid:
         raise HTTPException(status_code=401, detail="Invalid username or password")
     
-    role = UserRole(user["user_type_id"])
-    redirect_url = ROLE_REDIRECTS.get(role, "/user_dashboard")
-
-    token = create_access_token({"sub": str(user["user_id"]), "email": user["email"]})
+    # Store only the user id in token/ look up user_type_id live from database
+    token = create_access_token({"sub": str(user["user_id"])})
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        max_age=60 * 60 *24,
+        path="/"
+    )
+    # Route users by their database user_type_id (1=customer, 2=admin, 3=cashier)
+    role_redirects = {1: "/user_dashboard", 2: "/admin_dashboard", 3: "/cashier_dashboard"}
     return {
         "message": "Login successful!",
-        "redirect": redirect_url,
-        "access_token": token,
+        "redirect": role_redirects.get(user["user_type_id"], "/user_dashboard"),
         "token_type": "bearer",
         "user": {
             "user_id": user["user_id"],
@@ -205,7 +218,11 @@ def signin(credentials: UserSignin, db=Depends(get_db)):
             "email": user["email"],
         },
     }
-    
+
+@app.post("/api/logout")
+def logout(response: Response):
+    response.delete_cookie(key=COOKIE_NAME, path="/")
+    return {"message": "Logged out", "redirect": "/login"}
 
 @app.post("/api/checkout")
 def checkout(order: CheckoutRequest, db=Depends(get_db)):

@@ -10,7 +10,7 @@ db_pool = pooling.MySQLConnectionPool(
     pool_reset_session=True,  # Clears uncommitted state before reusing connections
     host=os.getenv("DB_HOST", "localhost"),
     user=os.getenv("DB_USER", "root"),
-    password=os.getenv("DB_PASSWORD", ""),
+    password=os.getenv("DB_PASSWORD", "Callme099"),
     database=os.getenv("DB_NAME"),
 )
 

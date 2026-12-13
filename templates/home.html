@@ -61,10 +61,15 @@
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -185,18 +190,25 @@
           >
           <a
             href="/login"
-            class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <div class="auth-signed-in hidden relative inline-block text-left">
+          <div
+            class="auth-signed-in hidden ml-3 relative inline-block text-left"
+          >
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -275,7 +287,46 @@
         >
           Best Sellings
         </div>
-        <div class="w-full h-16 bg-pink-100 rounded-lg my-6"></div>
+
+        <div
+          id="bestSellingSection"
+          class="my-6 rounded-2xl border border-pink-200 bg-pink-50/50 p-3 sm:p-4 relative"
+        >
+          <div class="relative overflow-hidden">
+            <div
+              id="bestSellingTrack"
+              class="flex transition-transform duration-500 ease-out"
+            >
+              <p class="text-sm text-slate-500 w-full text-center py-6">
+                Loading best selling books...
+              </p>
+            </div>
+
+            <button
+              id="bestSellingPrevBtn"
+              type="button"
+              aria-label="Previous best selling books"
+              class="hidden sm:flex items-center justify-center size-9 rounded-full bg-white/90 hover:bg-white text-pink-600 border border-pink-200 shadow-sm cursor-pointer absolute left-2 top-1/2 -translate-y-1/2 transition-colors"
+            >
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+
+            <button
+              id="bestSellingNextBtn"
+              type="button"
+              aria-label="Next best selling books"
+              class="hidden sm:flex items-center justify-center size-9 rounded-full bg-white/90 hover:bg-white text-pink-600 border border-pink-200 shadow-sm cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 transition-colors"
+            >
+              <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+          </div>
+
+          <div
+            id="bestSellingDots"
+            class="flex items-center justify-center gap-2 mt-4"
+          ></div>
+        </div>
+
         <div
           class="text-2xl font-semibold text-pink-600 border-l-4 border-pink-400 pl-4 rounded"
         >
@@ -475,15 +526,17 @@
 
       signOutBtns.forEach((btn) => {
         btn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
           localStorage.removeItem("flamingo_user_id");
           localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_email");
+          applyHeaderPfp("");
           updateAuthUI();
-          // Optional: redirect after sign-out
-          // window.location.href = "/";
+          window.location.href = "/login";
         });
       });
-
-      updateAuthUI();
 
       const homeSearchInput = document.getElementById("bookSearchInput");
       const homeSearchBtn = document.getElementById("bookSearchBtn");
@@ -507,6 +560,340 @@
           }
         });
       }
+
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      async function syncHeaderPfpFromAccount() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        if (
+          !rawUserId ||
+          rawUserId.trim() === "" ||
+          rawUserId === "null" ||
+          rawUserId === "undefined"
+        ) {
+          applyHeaderPfp("");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/account");
+          if (!res.ok) {
+            applyHeaderPfp("");
+            return;
+          }
+          const data = await res.json();
+          const user = data.user;
+          if (user && user.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+        } catch {
+          applyHeaderPfp("");
+        }
+      }
+
+      const bestSellingSection = document.getElementById("bestSellingSection");
+      const bestSellingTrack = document.getElementById("bestSellingTrack");
+      const bestSellingDots = document.getElementById("bestSellingDots");
+      const bestSellingPrevBtn = document.getElementById("bestSellingPrevBtn");
+      const bestSellingNextBtn = document.getElementById("bestSellingNextBtn");
+
+      const BEST_SELLING_FALLBACK_IMG =
+        "https://placehold.co/400x250?text=No+Image";
+      const BEST_SELLING_INTERVAL_MS = 4000;
+
+      let bestSellingBooks = [];
+      let bestSellingSlideIndex = 0;
+      let bestSellingTimer = null;
+      let touchStartX = 0;
+
+      function getBestSellingPerSlide() {
+        if (window.innerWidth >= 1024) return 4;
+        if (window.innerWidth >= 640) return 2;
+        return 1;
+      }
+
+      function escapeBestSellingHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function isSafeBestSellingUrl(url) {
+        if (!url) return false;
+        try {
+          const parsed = new URL(url, window.location.origin);
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch {
+          return false;
+        }
+      }
+
+      function renderBestSellingCard(book) {
+        const imgSrc = isSafeBestSellingUrl(book.image_url)
+          ? book.image_url
+          : BEST_SELLING_FALLBACK_IMG;
+        const price = Number(book.price ?? 0).toFixed(2);
+        const soldQty = Number(book.total_qty_sold ?? 0);
+        const saleUrl = `/sale?book=${encodeURIComponent(book.product_id)}`;
+
+        return `
+          <a
+            href="${saleUrl}"
+            class="group h-full border border-pink-200 bg-white rounded-xl p-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3"
+          >
+            <div>
+              <img
+                src="${escapeBestSellingHtml(imgSrc)}"
+                alt="${escapeBestSellingHtml(book.product_name)}"
+                onerror="this.onerror=null;this.src='${BEST_SELLING_FALLBACK_IMG}';"
+                class="w-48 h-64 object-cover rounded-lg bg-pink-50 mb-3"
+              />
+              <h3 class="font-bold text-base text-slate-800 group-hover:text-pink-600 transition-colors line-clamp-1">
+                ${escapeBestSellingHtml(book.product_name)}
+              </h3>
+              ${
+                book.author
+                  ? `<p class="text-xs text-slate-600 mt-0.5 line-clamp-1">by ${escapeBestSellingHtml(book.author)}</p>`
+                  : ""
+              }
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-pink-100">
+              <span class="font-bold text-pink-600 text-sm">$${escapeBestSellingHtml(price)}</span>
+              <span class="text-xs font-semibold bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full">
+                ${escapeBestSellingHtml(soldQty)} sold
+              </span>
+            </div>
+          </a>
+        `;
+      }
+
+      function applyBestSellingTransform() {
+        bestSellingTrack.style.transform = `translateX(-${bestSellingSlideIndex * 100}%)`;
+
+        bestSellingDots.querySelectorAll(".best-selling-dot").forEach((dot) => {
+          const idx = Number(dot.dataset.slideIdx || 0);
+          const active = idx === bestSellingSlideIndex;
+          dot.className = `best-selling-dot h-2.5 rounded-full transition-all cursor-pointer ${
+            active ? "w-6 bg-pink-600" : "w-2.5 bg-pink-300 hover:bg-pink-400"
+          }`;
+        });
+      }
+
+      function renderBestSellingSlide() {
+        if (!bestSellingBooks.length) {
+          bestSellingTrack.style.transform = "translateX(0%)";
+          bestSellingTrack.innerHTML = `<p class="text-sm text-slate-500 w-full text-center py-6">No best selling books available yet.</p>`;
+          bestSellingDots.innerHTML = "";
+          bestSellingPrevBtn?.classList.add("sm:hidden");
+          bestSellingNextBtn?.classList.add("sm:hidden");
+          return;
+        }
+
+        const perSlide = getBestSellingPerSlide();
+        const totalSlides = Math.ceil(bestSellingBooks.length / perSlide);
+        if (bestSellingSlideIndex >= totalSlides) {
+          bestSellingSlideIndex = 0;
+        }
+
+        const showArrows = totalSlides > 1;
+        bestSellingPrevBtn?.classList.toggle("sm:hidden", !showArrows);
+        bestSellingNextBtn?.classList.toggle("sm:hidden", !showArrows);
+
+        const slidesHtml = Array.from(
+          { length: totalSlides },
+          (_, slideIdx) => {
+            const start = slideIdx * perSlide;
+            const chunk = bestSellingBooks.slice(start, start + perSlide);
+            const gridColsClass =
+              perSlide === 4
+                ? "grid-cols-4"
+                : perSlide === 2
+                  ? "grid-cols-2"
+                  : "grid-cols-1";
+
+            return `
+            <div class="w-full shrink-0 px-0.5 sm:px-8">
+              <div class="grid ${gridColsClass} gap-4 items-stretch">
+                ${chunk.map(renderBestSellingCard).join("")}
+              </div>
+            </div>
+          `;
+          },
+        ).join("");
+
+        bestSellingTrack.innerHTML = slidesHtml;
+
+        bestSellingDots.innerHTML =
+          totalSlides > 1
+            ? Array.from({ length: totalSlides }, (_, idx) => {
+                const active = idx === bestSellingSlideIndex;
+                return `
+                  <button
+                    type="button"
+                    aria-label="Show best selling slide ${idx + 1}"
+                    data-slide-idx="${idx}"
+                    class="best-selling-dot h-2.5 rounded-full transition-all cursor-pointer ${
+                      active
+                        ? "w-6 bg-pink-600"
+                        : "w-2.5 bg-pink-300 hover:bg-pink-400"
+                    }"
+                  ></button>
+                `;
+              }).join("")
+            : "";
+
+        bestSellingDots.querySelectorAll(".best-selling-dot").forEach((dot) => {
+          dot.addEventListener("click", () => {
+            bestSellingSlideIndex = Number(dot.dataset.slideIdx || 0);
+            applyBestSellingTransform();
+            restartBestSellingAutoSlide();
+          });
+        });
+
+        applyBestSellingTransform();
+      }
+
+      function nextBestSellingSlide() {
+        const perSlide = getBestSellingPerSlide();
+        const totalSlides = Math.ceil(bestSellingBooks.length / perSlide);
+        if (totalSlides <= 1) return;
+        bestSellingSlideIndex = (bestSellingSlideIndex + 1) % totalSlides;
+        applyBestSellingTransform();
+      }
+
+      function prevBestSellingSlide() {
+        const perSlide = getBestSellingPerSlide();
+        const totalSlides = Math.ceil(bestSellingBooks.length / perSlide);
+        if (totalSlides <= 1) return;
+        bestSellingSlideIndex =
+          (bestSellingSlideIndex - 1 + totalSlides) % totalSlides;
+        applyBestSellingTransform();
+      }
+
+      function stopBestSellingAutoSlide() {
+        if (bestSellingTimer) {
+          clearInterval(bestSellingTimer);
+          bestSellingTimer = null;
+        }
+      }
+
+      function restartBestSellingAutoSlide() {
+        stopBestSellingAutoSlide();
+        const perSlide = getBestSellingPerSlide();
+        const totalSlides = Math.ceil(bestSellingBooks.length / perSlide);
+        if (totalSlides > 1) {
+          bestSellingTimer = setInterval(
+            nextBestSellingSlide,
+            BEST_SELLING_INTERVAL_MS,
+          );
+        }
+      }
+
+      async function loadBestSellingBooks() {
+        try {
+          const res = await fetch("/api/books/best-selling");
+          const data = await res.json();
+          if (!res.ok) {
+            bestSellingTrack.style.transform = "translateX(0%)";
+            bestSellingTrack.innerHTML = `<p class="text-sm text-rose-600 w-full text-center py-6">Failed to load best selling books.</p>`;
+            return;
+          }
+          bestSellingBooks = Array.isArray(data.books)
+            ? data.books.slice(0, 8)
+            : [];
+          bestSellingSlideIndex = 0;
+          renderBestSellingSlide();
+          restartBestSellingAutoSlide();
+        } catch (err) {
+          console.error("Error loading best selling books:", err);
+          bestSellingTrack.style.transform = "translateX(0%)";
+          bestSellingTrack.innerHTML = `<p class="text-sm text-rose-600 w-full text-center py-6">Unable to load best selling books.</p>`;
+        }
+      }
+
+      bestSellingPrevBtn?.addEventListener("click", () => {
+        prevBestSellingSlide();
+        restartBestSellingAutoSlide();
+      });
+
+      bestSellingNextBtn?.addEventListener("click", () => {
+        nextBestSellingSlide();
+        restartBestSellingAutoSlide();
+      });
+
+      bestSellingTrack?.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0]?.clientX ?? 0;
+        stopBestSellingAutoSlide();
+      });
+
+      bestSellingTrack?.addEventListener("touchend", (e) => {
+        const touchEndX = e.changedTouches[0]?.clientX ?? 0;
+        const deltaX = touchEndX - touchStartX;
+        if (Math.abs(deltaX) > 40) {
+          if (deltaX < 0) nextBestSellingSlide();
+          else prevBestSellingSlide();
+        }
+        restartBestSellingAutoSlide();
+      });
+
+      window.addEventListener("resize", () => {
+        renderBestSellingSlide();
+        restartBestSellingAutoSlide();
+      });
+
+      bestSellingSection?.addEventListener(
+        "mouseenter",
+        stopBestSellingAutoSlide,
+      );
+      bestSellingSection?.addEventListener(
+        "mouseleave",
+        restartBestSellingAutoSlide,
+      );
+
+      loadBestSellingBooks();
+
+      bestSellingSection?.addEventListener(
+        "mouseenter",
+        stopBestSellingAutoSlide,
+      );
+      bestSellingSection?.addEventListener(
+        "mouseleave",
+        restartBestSellingAutoSlide,
+      );
+
+      loadBestSellingBooks();
+      updateAuthUI();
+      syncHeaderPfpFromAccount();
     </script>
   </body>
 </html>

@@ -51,21 +51,23 @@
 
           <a
             href="/login"
-            class="auth-login-link text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
-            title="Log in"
+            class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            >Login</a
           >
-            <i class="fa-solid fa-circle-user fa-2xl"></i>
-          </a>
-
-          <div class="auth-signed-in hidden relative inline-block text-left">
+          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -186,18 +188,23 @@
           >
           <a
             href="/login"
-            class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <div class="auth-signed-in hidden relative inline-block text-left">
+          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -408,7 +415,6 @@
 
       const FALLBACK_IMAGE = "https://placehold.co/400x250?text=No+Image";
       const ITEMS_PER_PAGE = 20;
-      const TOTAL_PAGES = 10;
 
       let allBooks = [];
       let currentPage = 1;
@@ -501,11 +507,12 @@
           .join("");
       }
 
+      function getTotalPages() {
+        return Math.max(1, Math.ceil(allBooks.length / ITEMS_PER_PAGE));
+      }
+
       function renderPagination() {
-        const availablePages = Math.min(
-          TOTAL_PAGES,
-          Math.max(1, Math.ceil(allBooks.length / ITEMS_PER_PAGE)),
-        );
+        const availablePages = getTotalPages();
 
         if (currentPage > availablePages) {
           currentPage = availablePages;
@@ -555,10 +562,7 @@
       }
 
       function goToPage(page) {
-        const availablePages = Math.min(
-          TOTAL_PAGES,
-          Math.max(1, Math.ceil(allBooks.length / ITEMS_PER_PAGE)),
-        );
+        const availablePages = getTotalPages();
 
         if (page < 1 || page > availablePages) return;
         currentPage = page;
@@ -587,14 +591,24 @@
             return;
           }
 
-          allBooks = Array.isArray(data.books)
-            ? data.books.slice(0, ITEMS_PER_PAGE * TOTAL_PAGES)
-            : [];
+          allBooks = Array.isArray(data.books) ? data.books : [];
           currentPage = 1;
 
           const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
           renderBooks(firstPageBooks);
           renderPagination();
+          
+          const requestedBookId = new URLSearchParams(
+            window.location.search,
+          ).get("book");
+          if (requestedBookId) {
+            const targetBook = allBooks.find(
+              (item) => String(item.product_id) === String(requestedBookId),
+            );
+            if (targetBook) {
+              openBookModal(targetBook);
+            }
+          }
         } catch (error) {
           console.error("Error loading books:", error);
           booksContainer.innerHTML = `<p class="text-rose-600 col-span-full text-center py-8">Something went wrong while loading books.</p>`;
@@ -976,15 +990,77 @@
 
       signOutBtns.forEach((btn) => {
         btn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
           localStorage.removeItem("flamingo_user_id");
           localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_email");
+          applyHeaderPfp("");
           updateAuthUI();
-          // Optional: redirect after sign-out
-          // window.location.href = "/";
+          window.location.href = "/login";
         });
       });
 
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      async function syncHeaderPfpFromAccount() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        if (
+          !rawUserId ||
+          rawUserId.trim() === "" ||
+          rawUserId === "null" ||
+          rawUserId === "undefined"
+        ) {
+          applyHeaderPfp("");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/account");
+          if (!res.ok) {
+            applyHeaderPfp("");
+            return;
+          }
+          const data = await res.json();
+          const user = data.user;
+          if (user && user.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+        } catch {
+          applyHeaderPfp("");
+        }
+      }
+
       updateAuthUI();
+      syncHeaderPfpFromAccount();
     </script>
   </body>
 </html>

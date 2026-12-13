@@ -51,21 +51,23 @@
 
           <a
             href="/login"
-            class="auth-login-link text-gray-200 transition-colors font-semibold hover:underline hover:text-white"
-            title="Log in"
+            class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            >Login</a
           >
-            <i class="fa-solid fa-circle-user fa-2xl"></i>
-          </a>
-
-          <div class="auth-signed-in hidden relative inline-block text-left">
+          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -186,18 +188,23 @@
           >
           <a
             href="/login"
-            class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+            class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <div class="auth-signed-in hidden relative inline-block text-left">
+          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
-              class="account-menu-btn inline-flex items-center justify-center size-9 rounded-full bg-pink-100 text-pink-400 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle"
+              class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
               title="Account"
             >
-              <i class="fa-solid fa-user text-lg"></i>
+              <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+              <img
+                src=""
+                alt="User avatar"
+                class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+              />
             </button>
 
             <div
@@ -359,7 +366,8 @@
             <p>support@flamingoswainbook.com</p>
             <br />
             <p>or send us a message here:</p>
-            <div class="m-2 p-2">
+
+            <div id="supportFormWrapper" class="m-2 p-2">
               <div>
                 <label for="supportEmail" class="text-pink-600 font-semibold">
                   Your Email ౨ৎ ⋆｡˚
@@ -381,16 +389,21 @@
                   class="w-full border border-pink-400 rounded-lg p-2 h-32 min-h-10 max-h-64 resize-y"
                   placeholder="Enter your message here..."
                 ></textarea>
-                <p class="text-xs text-right text-slate- 500 mt-1">
+                <p class="text-xs text-right text-slate-500 mt-1">
                   <span id="charCount">0</span> / 1000
                 </p>
               </div>
               <button
                 id="submitSupport"
+                type="button"
                 class="w-full bg-pink-400 h-10 rounded-lg text-white font-bold mt-2 hover:bg-pink-500 hover:cursor-pointer"
               >
                 Submit
               </button>
+              <p
+                id="supportFeedback"
+                class="text-sm font-semibold mt-2 min-h-5"
+              ></p>
             </div>
           </div>
         </div>
@@ -400,6 +413,45 @@
     <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
       <div class="flex justify-center text-white">
         <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
+      </div>
+      <!-- Sign-In Required Pop-Up Modal -->
+      <div
+        id="authPopupModal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="authPopupTitle"
+      >
+        <div
+          class="bg-white border-2 border-pink-300 rounded-2xl max-w-sm w-full p-6 shadow-xl text-center space-y-4"
+        >
+          <div
+            class="size-12 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center mx-auto text-xl"
+          >
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <h2 id="authPopupTitle" class="text-lg font-bold text-slate-800">
+            Sign In Required
+          </h2>
+          <p id="authPopupMessage" class="text-sm text-slate-600">
+            Please sign in first to send us a message.
+          </p>
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <button
+              id="closeAuthPopupBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 cursor-pointer"
+            >
+              Stay Here
+            </button>
+            <a
+              href="/login"
+              class="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-sm font-bold"
+            >
+              Go to Sign In
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
 
@@ -532,20 +584,189 @@
         btn.addEventListener("click", async () => {
           localStorage.removeItem("flamingo_user_id");
           localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_email");
           updateAuthUI();
-          // Optional: redirect after sign-out
-          // window.location.href = "/";
+          syncSupportFormAuth();
         });
       });
 
+      const supportEmail = document.getElementById("supportEmail");
       const supportMessage = document.getElementById("supportMessage");
       const charCount = document.getElementById("charCount");
+      const submitSupport = document.getElementById("submitSupport");
+      const supportFormWrapper = document.getElementById("supportFormWrapper");
+      const supportFeedback = document.getElementById("supportFeedback");
+
+      function isUserSignedIn() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        return Boolean(
+          rawUserId &&
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
+        );
+      }
 
       supportMessage.addEventListener("input", () => {
         charCount.textContent = supportMessage.value.length;
       });
 
+      submitSupport.addEventListener("click", async () => {
+        if (!isUserSignedIn()) {
+          openAuthPopup("Please sign in first to send us a message.");
+          return;
+        }
+
+        const emailVal = supportEmail.value.trim();
+        const msgVal = supportMessage.value.trim();
+
+        if (!msgVal) {
+          supportFeedback.textContent = "Please enter your message.";
+          supportFeedback.className =
+            "text-sm font-semibold mt-2 text-rose-600";
+          return;
+        }
+
+        submitSupport.disabled = true;
+        supportFeedback.textContent = "Sending...";
+        supportFeedback.className = "text-sm font-semibold mt-2 text-slate-600";
+
+        try {
+          const res = await fetch("/api/support", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: emailVal || null,
+              message: msgVal,
+            }),
+          });
+
+          const data = await res.json();
+          if (res.status === 401) {
+            localStorage.removeItem("flamingo_user_id");
+            localStorage.removeItem("flamingo_user_type_id");
+            updateAuthUI();
+            syncSupportFormAuth();
+            openAuthPopup("Your session expired. Please sign in again.");
+            return;
+          }
+          if (!res.ok) {
+            supportFeedback.textContent =
+              data.detail || "Could not send message.";
+            supportFeedback.className =
+              "text-sm font-semibold mt-2 text-rose-600";
+            return;
+          }
+
+          supportMessage.value = "";
+          charCount.textContent = "0";
+          supportFeedback.textContent = data.message || "Message sent!";
+          supportFeedback.className =
+            "text-sm font-semibold mt-2 text-emerald-600";
+        } catch (err) {
+          console.error(err);
+          supportFeedback.textContent = "Something went wrong while sending.";
+          supportFeedback.className =
+            "text-sm font-semibold mt-2 text-rose-600";
+        } finally {
+          syncSupportFormAuth();
+        }
+      });
+
+      const authPopupModal = document.getElementById("authPopupModal");
+      const authPopupMessage = document.getElementById("authPopupMessage");
+      const closeAuthPopupBtn = document.getElementById("closeAuthPopupBtn");
+
+      function openAuthPopup(
+        message = "Please sign in first to send us a message.",
+      ) {
+        authPopupMessage.textContent = message;
+        authPopupModal.classList.remove("hidden");
+      }
+
+      function closeAuthPopup() {
+        authPopupModal.classList.add("hidden");
+      }
+
+      closeAuthPopupBtn.addEventListener("click", closeAuthPopup);
+
+      authPopupModal.addEventListener("click", (event) => {
+        if (event.target === authPopupModal) {
+          closeAuthPopup();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          !authPopupModal.classList.contains("hidden")
+        ) {
+          closeAuthPopup();
+        }
+      });
+
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      async function syncHeaderPfpFromAccount() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        if (
+          !rawUserId ||
+          rawUserId.trim() === "" ||
+          rawUserId === "null" ||
+          rawUserId === "undefined"
+        ) {
+          applyHeaderPfp("");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/account");
+          if (!res.ok) {
+            applyHeaderPfp("");
+            return;
+          }
+          const data = await res.json();
+          const user = data.user;
+          if (user && user.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+        } catch {
+          applyHeaderPfp("");
+        }
+      }
+
       updateAuthUI();
+      syncHeaderPfpFromAccount();
+      syncSupportFormAuth();
+
+      // Call syncSupportFormAuth() right after updateAuthUI() on page load and on signOut
     </script>
   </body>
 </html>

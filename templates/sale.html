@@ -597,6 +597,18 @@
           const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
           renderBooks(firstPageBooks);
           renderPagination();
+          
+          const requestedBookId = new URLSearchParams(
+            window.location.search,
+          ).get("book");
+          if (requestedBookId) {
+            const targetBook = allBooks.find(
+              (item) => String(item.product_id) === String(requestedBookId),
+            );
+            if (targetBook) {
+              openBookModal(targetBook);
+            }
+          }
         } catch (error) {
           console.error("Error loading books:", error);
           booksContainer.innerHTML = `<p class="text-rose-600 col-span-full text-center py-8">Something went wrong while loading books.</p>`;

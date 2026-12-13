@@ -184,6 +184,30 @@ def search_books(
     finally:
         cursor.close()
 
+@app.get("/api/books/best-selling")
+def get_best_selling_books(db=Depends(get_db)):
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT
+                product_id,
+                product_name,
+                type_name,
+                total_qty_sold,
+                times_ordered,
+                author,
+                price,
+                stock_quantity,
+                image_url,
+                release_year,
+                synopsis,
+                description
+            FROM vw_best_selling_books
+        """)
+        return {"books": cursor.fetchall()}
+    finally:
+        cursor.close()
+
 @app.post("/api/signup", status_code=201)
 def signup(user: UserSignup, db=Depends(get_db)):
     if not user.agreed:
@@ -903,7 +927,7 @@ def update_order_status(
         cursor.close()
 
 
-@app.get("/api/books/{product_id}")
+@app.get("/api/books/{product_id:int}")
 def get_book_by_id(
     product_id: int,
     _admin: dict = Depends(require_admin),
@@ -947,7 +971,6 @@ def get_book_by_id(
 @app.patch("/api/books/{product_id}")
 def update_book_by_id(
     product_id: int,
-    payload: BookUpdate,
     _admin: dict = Depends(require_admin),
     db=Depends(get_db),
 ):

@@ -1,6 +1,8 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional
 from typing import Literal, Optional
+from pydantic import BaseModel, Field
+from decimal import Decimal, ROUND_HALF_UP
 
 class UserSignup(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -30,3 +32,41 @@ class CheckoutRequest(BaseModel):
     payment_method: str
     paymentstatus: Literal["Pending", "Paid"] = "Pending"
     items: list[CheckoutItem]
+
+class SupportCreate(BaseModel):
+    email: Optional[str] = None
+    message: str = Field(..., min_length=1, max_length=1000)
+
+class SupportReply(BaseModel):
+    reply: str = Field(..., min_length=1, max_length=2000)
+
+class BookCreate(BaseModel):
+    product_name: str = Field(..., min_length=1, max_length=100)
+    author: str = Field(..., min_length=1, max_length=150)
+    release_year: int | None = Field(default=None, ge=0, le=9999)
+    synopsis: str = Field(..., min_length=1)
+    price: Decimal = Field(..., ge=0)
+    cost_price: Decimal = Field(..., ge=0)
+    stock_quantity: int = Field(..., ge=0)
+    image_url: str = Field(..., min_length=1, max_length=2000)
+    status: int = Field(default=1, ge=0, le=1)
+    product_type_id: int = Field(..., ge=1)
+
+class OrderStatusUpdate(BaseModel):
+    order_status: Literal["Pending", "Delivered"]
+
+class PaymentStatusUpdate(BaseModel):
+    payment_status: Literal["Pending", "Paid"]
+
+
+class BookUpdate(BaseModel):
+    product_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    author: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    release_year: Optional[int] = Field(default=None, ge=0, le=9999)
+    synopsis: Optional[str] = Field(default=None, min_length=1)
+    price: Optional[Decimal] = Field(default=None, ge=0)
+    cost_price: Optional[Decimal] = Field(default=None, ge=0)
+    stock_quantity: Optional[int] = Field(default=None, ge=0)
+    image_url: Optional[str] = Field(default=None, min_length=1, max_length=2000)
+    status: Optional[int] = Field(default=None, ge=0, le=1)
+    product_type_id: Optional[int] = Field(default=None, ge=1)

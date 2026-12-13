@@ -1,7 +1,8 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flamingo - Admin</title>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
@@ -11,21 +12,1376 @@
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
-      integrity="..."
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-</head>
-<body class="min-h-screen flex flex-col">
-    <header class="w-full p-4">
-      <a
-        href="/"
-        class="inline-flex items-center text-pink-600 font-bold text-lg"
-      >
-        <i class="fa-solid fa-arrow-left-long mr-4"></i>
-        <span class="hover:underline">Back to Home</span>
-      </a>
+  </head>
+  <body class="min-h-screen flex flex-col bg-pink-50/40 text-slate-800">
+    <!-- Top Header: Brand on left, User button on top right, NO nav links -->
+    <header class="bg-pink-400 h-[90px] px-4 flex items-center justify-between">
+      <div class="flex items-center">
+        <a href="/" class="flex items-center">
+          <img
+            src="/static/image/flamingo.png"
+            alt="flamingo logo"
+            class="rounded-full size-[67px]"
+          />
+          <span class="text-pink-100 font-bold text-[24px] ml-4"
+            >Flamingo Swain Book</span
+          >
+        </a>
+      </div>
+
+      <!-- Top-Right User Button -->
+      <div class="flex items-center pr-2">
+        <a
+          href="/login"
+          class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+          title="Log in"
+        >
+          <i class="fa-solid fa-circle-user mr-1"></i>Login
+        </a>
+
+        <div class="auth-signed-in hidden relative inline-block text-left">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
+            title="Account"
+          >
+            <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+            <img
+              src=""
+              alt="User avatar"
+              class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+            />
+          </button>
+
+          <div
+            role="menu"
+            class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+          >
+            <a
+              href="/account"
+              role="menuitem"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-user w-4 text-pink-500"></i>
+              <span>Account</span>
+            </a>
+
+            <a
+              href="/admin"
+              role="menuitem"
+              class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-pink-600 bg-pink-50 transition-colors"
+            >
+              <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+              <span>Admin</span>
+            </a>
+
+            <a
+              href="/cashier"
+              role="menuitem"
+              class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+              <span>Cashier</span>
+            </a>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+            >
+              <i class="fa-solid fa-right-from-bracket w-4"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
-    
-</body>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
+      <!-- Top Banner -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+      >
+        <div>
+          <h1 class="text-2xl font-bold text-pink-600">
+            <i class="fa-solid fa-shield-halved mr-2"></i>Admin Dashboard
+          </h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Add or edit books by product ID, sort inventory, and reply to
+            support messages.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            href="/"
+            class="text-xs font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-3.5 py-2 rounded-lg transition-colors"
+          >
+            View Storefront
+          </a>
+          <a
+            href="/cashier"
+            class="text-xs font-semibold bg-pink-600 text-white hover:bg-pink-700 px-3.5 py-2 rounded-lg transition-colors"
+          >
+            Cashier View
+          </a>
+        </div>
+      </div>
+
+      <!-- Inventory Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          class="bg-white border-2 border-pink-200 rounded-2xl p-5 shadow-sm"
+        >
+          <p class="text-xs font-semibold uppercase text-slate-500">
+            Books Catalog
+          </p>
+          <p id="adminBookCount" class="text-2xl font-bold text-slate-800 mt-1">
+            —
+          </p>
+        </div>
+        <div
+          class="bg-white border-2 border-pink-200 rounded-2xl p-5 shadow-sm"
+        >
+          <p class="text-xs font-semibold uppercase text-slate-500">
+            Low Stock (&le; 5)
+          </p>
+          <p
+            id="adminLowStockCount"
+            class="text-2xl font-bold text-amber-600 mt-1"
+          >
+            —
+          </p>
+        </div>
+      </div>
+
+      <!-- Two-Column: Add & Edit Book (Left) + Sortable Inventory Overview (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT COLUMN -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Add Book Form -->
+          <section
+            class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+          >
+            <h2 class="text-lg font-bold text-pink-600 mb-4">
+              <i class="fa-solid fa-plus-circle mr-2"></i>Add New Book
+            </h2>
+
+            <form id="addBookForm" class="space-y-3.5">
+              <div>
+                <label
+                  for="product_name"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Book Title (<code>product_name</code>) *
+                </label>
+                <input
+                  id="product_name"
+                  type="text"
+                  maxlength="100"
+                  required
+                  placeholder="e.g., The Hobbit"
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="author"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Author (<code>author</code>) *
+                  </label>
+                  <input
+                    id="author"
+                    type="text"
+                    maxlength="150"
+                    required
+                    placeholder="e.g., J.R.R. Tolkien"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="release_year"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Release Year (<code>release_year</code>) *
+                  </label>
+                  <input
+                    id="release_year"
+                    type="number"
+                    min="0"
+                    max="9999"
+                    required
+                    placeholder="1937"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="product_type_id"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Category (<code>product_type_id</code>) *
+                  </label>
+                  <select
+                    id="product_type_id"
+                    required
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  >
+                    <option value="1">1 - Fantasy</option>
+                    <option value="2">2 - Science Fiction</option>
+                    <option value="3">3 - Mystery &amp; Thriller</option>
+                    <option value="4">4 - Romance</option>
+                    <option value="5">5 - Historical Fiction</option>
+                    <option value="6">6 - Horror</option>
+                    <option value="7">7 - Classics</option>
+                    <option value="8">8 - Biography &amp; Memoir</option>
+                    <option value="9">9 - Self-Help</option>
+                    <option value="10">10 - Young Adult</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    for="status"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Status (<code>status</code>) *
+                  </label>
+                  <select
+                    id="status"
+                    required
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  >
+                    <option value="1">1 - Active</option>
+                    <option value="0">0 - Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label
+                    for="price"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Price ($) *
+                  </label>
+                  <input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="14.99"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="cost_price"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Cost ($) *
+                  </label>
+                  <input
+                    id="cost_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="8.99"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="stock_quantity"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Stock *
+                  </label>
+                  <input
+                    id="stock_quantity"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    placeholder="25"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="image_url"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Cover Image URL (<code>image_url</code>) *
+                </label>
+                <input
+                  id="image_url"
+                  type="url"
+                  maxlength="2000"
+                  required
+                  placeholder="https://covers.openlibrary.org/b/id/..."
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="synopsis"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Synopsis (<code>synopsis</code>) *
+                </label>
+                <textarea
+                  id="synopsis"
+                  rows="3"
+                  required
+                  placeholder="Write a brief book synopsis..."
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition-colors"
+              >
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Add Book to MySQL
+              </button>
+
+              <p
+                id="addBookStatusMsg"
+                class="text-xs font-medium text-slate-600 min-h-4"
+              ></p>
+            </form>
+          </section>
+
+          <!-- Edit Existing Book by Product ID Only -->
+          <section
+            class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+          >
+            <h2 class="text-lg font-bold text-pink-600 mb-3">
+              <i class="fa-solid fa-pen-to-square mr-2"></i>Edit Book by Product
+              ID
+            </h2>
+
+            <div class="flex items-end gap-2 mb-4">
+              <div class="flex-1">
+                <label
+                  for="editLookupProductId"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Product ID (<code>product_id</code>)
+                </label>
+                <input
+                  id="editLookupProductId"
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="Enter product_id (e.g., 1)"
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                />
+              </div>
+              <button
+                id="loadBookByIdBtn"
+                type="button"
+                class="bg-pink-100 text-pink-700 hover:bg-pink-200 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer transition-colors"
+              >
+                Load ID
+              </button>
+            </div>
+
+            <form id="editBookForm" class="space-y-3">
+              <div>
+                <label
+                  for="edit_product_name"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Title (<code>product_name</code>)
+                </label>
+                <input
+                  id="edit_product_name"
+                  type="text"
+                  maxlength="100"
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="edit_author"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Author (<code>author</code>)
+                  </label>
+                  <input
+                    id="edit_author"
+                    type="text"
+                    maxlength="150"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="edit_release_year"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Release Year
+                  </label>
+                  <input
+                    id="edit_release_year"
+                    type="number"
+                    min="0"
+                    max="9999"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="edit_product_type_id"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Category ID
+                  </label>
+                  <select
+                    id="edit_product_type_id"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  >
+                    <option value="">— Keep current —</option>
+                    <option value="1">1 - Fantasy</option>
+                    <option value="2">2 - Science Fiction</option>
+                    <option value="3">3 - Mystery &amp; Thriller</option>
+                    <option value="4">4 - Romance</option>
+                    <option value="5">5 - Historical Fiction</option>
+                    <option value="6">6 - Horror</option>
+                    <option value="7">7 - Classics</option>
+                    <option value="8">8 - Biography &amp; Memoir</option>
+                    <option value="9">9 - Self-Help</option>
+                    <option value="10">10 - Young Adult</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    for="edit_status"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Status
+                  </label>
+                  <select
+                    id="edit_status"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  >
+                    <option value="">— Keep current —</option>
+                    <option value="1">1 - Active</option>
+                    <option value="0">0 - Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label
+                    for="edit_price"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Price ($)
+                  </label>
+                  <input
+                    id="edit_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="edit_cost_price"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Cost ($)
+                  </label>
+                  <input
+                    id="edit_cost_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="edit_stock_quantity"
+                    class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                  >
+                    Stock
+                  </label>
+                  <input
+                    id="edit_stock_quantity"
+                    type="number"
+                    min="0"
+                    step="1"
+                    class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="edit_image_url"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Image URL
+                </label>
+                <input
+                  id="edit_image_url"
+                  type="url"
+                  maxlength="2000"
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="edit_synopsis"
+                  class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+                >
+                  Synopsis
+                </label>
+                <textarea
+                  id="edit_synopsis"
+                  rows="2"
+                  class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition-colors"
+              >
+                <i class="fa-solid fa-check mr-1.5"></i>Save Changes by Product
+                ID
+              </button>
+
+              <p
+                id="editBookStatusMsg"
+                class="text-xs font-medium text-slate-600 min-h-4"
+              ></p>
+            </form>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Sortable Inventory Overview -->
+        <section
+          class="lg:col-span-7 bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-pink-600">
+                <i class="fa-solid fa-book mr-2"></i>Inventory Overview
+              </h2>
+              <p class="text-xs text-slate-500">
+                Click any column header to sort.
+              </p>
+            </div>
+            <button
+              id="refreshAdminBooksBtn"
+              type="button"
+              class="text-xs font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+            >
+              <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+            </button>
+          </div>
+          <div
+            id="adminBooksTableWrap"
+            class="overflow-x-auto max-h-[820px] overflow-y-auto"
+          >
+            <p class="text-sm text-slate-500">Loading books...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- FULL-WIDTH BOTTOM: Customer Support Messages & Replies -->
+      <section
+        class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-pink-600">
+              <i class="fa-solid fa-headset mr-2"></i>Customer Support Messages
+            </h2>
+            <p class="text-xs text-slate-500">
+              View messages from customers and send a reply directly to their
+              account.
+            </p>
+          </div>
+          <button
+            id="refreshAdminSupportBtn"
+            type="button"
+            class="text-xs font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+          >
+            <i class="fa-solid fa-rotate-right mr-1"></i>Refresh Messages
+          </button>
+        </div>
+
+        <p
+          id="adminSupportStatusMsg"
+          class="text-xs font-medium text-slate-600 mb-3 min-h-4"
+        ></p>
+
+        <div id="adminSupportListWrap" class="space-y-4">
+          <p class="text-sm text-slate-500">Loading support messages...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
+      <div class="flex justify-center text-white">
+        <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
+      </div>
+    </footer>
+
+    <script>
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
+      }
+
+      function setMenuItemVisibility(elements, shouldShow) {
+        elements.forEach((el) => {
+          if (shouldShow) {
+            el.classList.remove("hidden");
+            el.style.display = "flex";
+          } else {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          }
+        });
+      }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
+        );
+        const userTypeId =
+          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
+        const canSeeAdmin = userTypeId === "2";
+        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
+        const cashierMenuItems =
+          document.querySelectorAll(".cashier-menu-item");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+
+        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
+        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+
+          closeAllAccountMenus();
+
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAllAccountMenus();
+        }
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
+          localStorage.removeItem("flamingo_user_id");
+          localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_email");
+          applyHeaderPfp("");
+          updateAuthUI();
+          window.location.href = "/login";
+        });
+      });
+
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      async function syncHeaderPfpFromAccount() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        if (
+          !rawUserId ||
+          rawUserId.trim() === "" ||
+          rawUserId === "null" ||
+          rawUserId === "undefined"
+        ) {
+          applyHeaderPfp("");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/account");
+          if (!res.ok) {
+            applyHeaderPfp("");
+            return;
+          }
+          const data = await res.json();
+          const user = data.user;
+          if (user && user.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+        } catch {
+          applyHeaderPfp("");
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function formatApiError(data, fallback = "Request failed.") {
+        if (!data) return fallback;
+        if (typeof data.detail === "string") return data.detail;
+        if (Array.isArray(data.detail)) {
+          return data.detail
+            .map((err) => {
+              if (typeof err === "string") return err;
+              const field = Array.isArray(err?.loc)
+                ? err.loc.filter((part) => part !== "body").join(".")
+                : "";
+              return field
+                ? `${field}: ${err?.msg || "Invalid value"}`
+                : err?.msg || JSON.stringify(err);
+            })
+            .join("; ");
+        }
+        return data.message || fallback;
+      }
+
+      // --- Inventory Overview (Sortable) ---
+      let allBooksCache = [];
+      let bookSortKey = "product_id";
+      let bookSortAsc = true;
+
+      function getSortedBooks() {
+        const copy = [...allBooksCache];
+        copy.sort((a, b) => {
+          const valA = a[bookSortKey];
+          const valB = b[bookSortKey];
+
+          if (
+            ["product_id", "price", "stock_quantity", "release_year"].includes(
+              bookSortKey,
+            )
+          ) {
+            const numA = Number(valA ?? 0);
+            const numB = Number(valB ?? 0);
+            return bookSortAsc ? numA - numB : numB - numA;
+          }
+
+          const strA = String(valA ?? "").toLowerCase();
+          const strB = String(valB ?? "").toLowerCase();
+          if (strA < strB) return bookSortAsc ? -1 : 1;
+          if (strA > strB) return bookSortAsc ? 1 : -1;
+          return 0;
+        });
+        return copy;
+      }
+
+      function sortIndicator(col) {
+        if (bookSortKey !== col)
+          return '<i class="fa-solid fa-sort text-pink-300 ml-1"></i>';
+        return bookSortAsc
+          ? '<i class="fa-solid fa-sort-up text-pink-600 ml-1"></i>'
+          : '<i class="fa-solid fa-sort-down text-pink-600 ml-1"></i>';
+      }
+
+      function renderAdminBooksTable() {
+        const wrap = document.getElementById("adminBooksTableWrap");
+        const countEl = document.getElementById("adminBookCount");
+        const lowStockEl = document.getElementById("adminLowStockCount");
+
+        countEl.textContent = String(allBooksCache.length);
+        lowStockEl.textContent = String(
+          allBooksCache.filter((b) => Number(b.stock_quantity ?? 0) <= 5)
+            .length,
+        );
+
+        if (!allBooksCache.length) {
+          wrap.innerHTML = `<p class="text-sm text-slate-500">No books found.</p>`;
+          return;
+        }
+
+        const rows = getSortedBooks();
+        wrap.innerHTML = `
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="sticky top-0 bg-white">
+              <tr class="border-b border-pink-200 text-pink-600 select-none">
+                <th class="py-2 pr-3 cursor-pointer" data-sort="product_id">ID ${sortIndicator("product_id")}</th>
+                <th class="py-2 pr-3 cursor-pointer" data-sort="product_name">Name ${sortIndicator("product_name")}</th>
+                <th class="py-2 pr-3 cursor-pointer" data-sort="author">Author ${sortIndicator("author")}</th>
+                <th class="py-2 pr-3 cursor-pointer" data-sort="price">Price ${sortIndicator("price")}</th>
+                <th class="py-2 pr-3 cursor-pointer" data-sort="stock_quantity">Stock ${sortIndicator("stock_quantity")}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-pink-100">
+              ${rows
+                .map(
+                  (b) => `
+                <tr>
+                  <td class="py-2 pr-3 font-mono text-xs">${escapeHtml(b.product_id)}</td>
+                  <td class="py-2 pr-3 font-semibold text-slate-800">${escapeHtml(b.product_name)}</td>
+                  <td class="py-2 pr-3 text-slate-600">${escapeHtml(b.author || "—")}</td>
+                  <td class="py-2 pr-3 font-semibold">$${Number(b.price ?? 0).toFixed(2)}</td>
+                  <td class="py-2 pr-3">${escapeHtml(b.stock_quantity ?? 0)}</td>
+                </tr>
+              `,
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+
+        wrap.querySelectorAll("th[data-sort]").forEach((th) => {
+          th.addEventListener("click", () => {
+            const clicked = th.getAttribute("data-sort");
+            if (bookSortKey === clicked) {
+              bookSortAsc = !bookSortAsc;
+            } else {
+              bookSortKey = clicked;
+              bookSortAsc = true;
+            }
+            renderAdminBooksTable();
+          });
+        });
+      }
+
+      async function loadAdminBooks() {
+        const wrap = document.getElementById("adminBooksTableWrap");
+        try {
+          const res = await fetch("/api/books");
+          const data = await res.json();
+          if (!res.ok) {
+            wrap.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(formatApiError(data, "Failed to load books."))}</p>`;
+            return;
+          }
+          allBooksCache = Array.isArray(data.books) ? data.books : [];
+          renderAdminBooksTable();
+        } catch (err) {
+          console.error(err);
+          wrap.innerHTML = `<p class="text-sm text-rose-600">Failed to load books.</p>`;
+        }
+      }
+
+      // --- Add Book ---
+      const addBookForm = document.getElementById("addBookForm");
+      const addBookStatusMsg = document.getElementById("addBookStatusMsg");
+
+      addBookForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const payload = {
+          product_name: document.getElementById("product_name").value.trim(),
+          author: document.getElementById("author").value.trim(),
+          release_year: Number(document.getElementById("release_year").value),
+          product_type_id: Number(
+            document.getElementById("product_type_id").value,
+          ),
+          status: Number(document.getElementById("status").value),
+          price: Number(document.getElementById("price").value),
+          cost_price: Number(document.getElementById("cost_price").value),
+          stock_quantity: Number(
+            document.getElementById("stock_quantity").value,
+          ),
+          image_url: document.getElementById("image_url").value.trim(),
+          synopsis: document.getElementById("synopsis").value.trim(),
+        };
+
+        addBookStatusMsg.textContent = "Saving book to database...";
+        addBookStatusMsg.className = "text-xs font-medium text-slate-600";
+
+        try {
+          const res = await fetch("/api/books", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            addBookStatusMsg.textContent = formatApiError(
+              data,
+              "Failed to add book.",
+            );
+            addBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+            return;
+          }
+
+          addBookStatusMsg.textContent = `Book added! (ID #${data.product_id})`;
+          addBookStatusMsg.className = "text-xs font-semibold text-emerald-600";
+          addBookForm.reset();
+          await loadAdminBooks();
+        } catch (err) {
+          console.error(err);
+          addBookStatusMsg.textContent = "Network error while saving book.";
+          addBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+        }
+      });
+
+      // --- Edit Book by Product ID Only ---
+      const editLookupInput = document.getElementById("editLookupProductId");
+      const loadBookByIdBtn = document.getElementById("loadBookByIdBtn");
+      const editBookForm = document.getElementById("editBookForm");
+      const editBookStatusMsg = document.getElementById("editBookStatusMsg");
+
+      async function populateEditFormById(productId) {
+        editBookStatusMsg.textContent = `Loading book #${productId}...`;
+        editBookStatusMsg.className = "text-xs font-medium text-slate-600";
+
+        try {
+          const res = await fetch(`/api/books/${productId}`);
+          const data = await res.json();
+          if (!res.ok) {
+            editBookStatusMsg.textContent = formatApiError(
+              data,
+              "Book not found.",
+            );
+            editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+            return;
+          }
+
+          const b = data.book;
+          document.getElementById("edit_product_name").value =
+            b.product_name ?? "";
+          document.getElementById("edit_author").value = b.author ?? "";
+          document.getElementById("edit_release_year").value =
+            b.release_year ?? "";
+          document.getElementById("edit_product_type_id").value =
+            b.product_type_id ? String(b.product_type_id) : "";
+          document.getElementById("edit_status").value =
+            b.status !== null && b.status !== undefined ? String(b.status) : "";
+          document.getElementById("edit_price").value = b.price ?? "";
+          document.getElementById("edit_cost_price").value = b.cost_price ?? "";
+          document.getElementById("edit_stock_quantity").value =
+            b.stock_quantity ?? "";
+          document.getElementById("edit_image_url").value = b.image_url ?? "";
+          document.getElementById("edit_synopsis").value = b.synopsis ?? "";
+
+          editBookStatusMsg.textContent = `Loaded Book #${productId}. Edit fields and save.`;
+          editBookStatusMsg.className = "text-xs font-semibold text-pink-600";
+        } catch (err) {
+          console.error(err);
+          editBookStatusMsg.textContent = "Error loading book.";
+          editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+        }
+      }
+
+      loadBookByIdBtn?.addEventListener("click", () => {
+        const id = Number(editLookupInput.value);
+        if (!id || id < 1) {
+          editBookStatusMsg.textContent = "Enter a valid positive Product ID.";
+          editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+          return;
+        }
+        populateEditFormById(id);
+      });
+
+      editBookForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const productId = Number(editLookupInput.value);
+        if (!productId || productId < 1) {
+          editBookStatusMsg.textContent = "Enter a valid Product ID first.";
+          editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+          return;
+        }
+
+        const payload = {};
+        const nameVal = document
+          .getElementById("edit_product_name")
+          .value.trim();
+        const authorVal = document.getElementById("edit_author").value.trim();
+        const yearVal = document.getElementById("edit_release_year").value;
+        const typeVal = document.getElementById("edit_product_type_id").value;
+        const statusVal = document.getElementById("edit_status").value;
+        const priceVal = document.getElementById("edit_price").value;
+        const costVal = document.getElementById("edit_cost_price").value;
+        const stockVal = document.getElementById("edit_stock_quantity").value;
+        const imgVal = document.getElementById("edit_image_url").value.trim();
+        const synVal = document.getElementById("edit_synopsis").value.trim();
+
+        if (nameVal !== "") payload.product_name = nameVal;
+        if (authorVal !== "") payload.author = authorVal;
+        if (yearVal !== "") payload.release_year = Number(yearVal);
+        if (typeVal !== "") payload.product_type_id = Number(typeVal);
+        if (statusVal !== "") payload.status = Number(statusVal);
+        if (priceVal !== "") payload.price = Number(priceVal);
+        if (costVal !== "") payload.cost_price = Number(costVal);
+        if (stockVal !== "") payload.stock_quantity = Number(stockVal);
+        if (imgVal !== "") payload.image_url = imgVal;
+        if (synVal !== "") payload.synopsis = synVal;
+
+        editBookStatusMsg.textContent = `Updating book #${productId}...`;
+        editBookStatusMsg.className = "text-xs font-medium text-slate-600";
+
+        try {
+          const res = await fetch(`/api/books/${productId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            editBookStatusMsg.textContent = formatApiError(
+              data,
+              "Failed to update book.",
+            );
+            editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+            return;
+          }
+
+          editBookStatusMsg.textContent =
+            data.message || `Book #${productId} updated!`;
+          editBookStatusMsg.className =
+            "text-xs font-semibold text-emerald-600";
+          await loadAdminBooks();
+        } catch (err) {
+          console.error(err);
+          editBookStatusMsg.textContent = "Network error while updating book.";
+          editBookStatusMsg.className = "text-xs font-semibold text-rose-600";
+        }
+      });
+
+      // --- Customer Support Messages & Replies ---
+      const adminSupportListWrap = document.getElementById(
+        "adminSupportListWrap",
+      );
+      const adminSupportStatusMsg = document.getElementById(
+        "adminSupportStatusMsg",
+      );
+      const CLOSED_TICKETS_STORAGE_KEY = "flamingo_closed_support_tickets";
+
+      function getClosedTicketIds() {
+        try {
+          const raw = localStorage.getItem(CLOSED_TICKETS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function markTicketClosedFrontend(ticketId) {
+        const current = new Set(getClosedTicketIds());
+        current.add(String(ticketId));
+        localStorage.setItem(
+          CLOSED_TICKETS_STORAGE_KEY,
+          JSON.stringify([...current]),
+        );
+      }
+
+      async function loadAdminSupportMessages() {
+        try {
+          const res = await fetch("/api/admin/support");
+          const data = await res.json();
+
+          if (!res.ok) {
+            const errMsg = formatApiError(
+              data,
+              "Failed to load support messages.",
+            );
+            adminSupportStatusMsg.textContent = errMsg;
+            adminSupportStatusMsg.className =
+              "text-xs font-semibold text-rose-600 mb-3";
+            adminSupportListWrap.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(errMsg)}</p>`;
+            return;
+          }
+
+          adminSupportStatusMsg.textContent = "";
+          const closedIds = new Set(getClosedTicketIds());
+          const allMessages = Array.isArray(data.messages) ? data.messages : [];
+          const messages = allMessages.filter(
+            (m) => !closedIds.has(String(m.support_id)),
+          );
+
+          if (!messages.length) {
+            adminSupportListWrap.innerHTML = `<p class="text-sm text-slate-500">No open support messages.</p>`;
+            return;
+          }
+
+          adminSupportListWrap.innerHTML = messages
+            .map((m) => {
+              const hasReply = Boolean(m.reply && m.reply.trim());
+              return `
+                <div class="support-ticket-card border border-pink-200 rounded-xl p-4 bg-pink-50/20 space-y-3" data-support-id="${escapeHtml(m.support_id)}">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-pink-700">
+                      <span class="font-mono bg-pink-100 px-2 py-0.5 rounded">#${escapeHtml(m.support_id)}</span>
+                      <span class="ml-2">${escapeHtml(m.support_email)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                        hasReply
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-amber-100 text-amber-700"
+                      }">
+                        ${hasReply ? "Replied" : "Awaiting Reply"}
+                      </span>
+                      <button
+                        type="button"
+                        data-close-ticket-id="${escapeHtml(m.support_id)}"
+                        class="close-ticket-btn text-xs font-semibold bg-slate-200 hover:bg-rose-100 text-slate-700 hover:text-rose-700 px-2.5 py-1 rounded-lg cursor-pointer transition-colors"
+                      >
+                        <i class="fa-solid fa-xmark mr-1"></i>Close Ticket
+                      </button>
+                    </div>
+                  </div>
+
+                  <p class="text-sm text-slate-800 whitespace-pre-line">${escapeHtml(m.support_message)}</p>
+
+                  ${
+                    hasReply
+                      ? `<div class="text-xs bg-white border border-emerald-200 rounded-lg p-3 text-slate-700 whitespace-pre-line">
+                          <span class="font-semibold text-emerald-700">Current Reply:</span> ${escapeHtml(m.reply)}
+                        </div>`
+                      : ""
+                  }
+
+                  <form class="support-reply-form flex flex-col sm:flex-row gap-2 items-stretch sm:items-end" data-support-id="${escapeHtml(m.support_id)}">
+                    <textarea
+                      rows="2"
+                      required
+                      maxlength="2000"
+                      placeholder="Write a reply... (Enter to send, Shift+Enter for new line)"
+                      class="support-reply-input flex-1 border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-white resize-y min-h-[42px]"
+                    >${escapeHtml(m.reply || "")}</textarea>
+                    <button
+                      type="submit"
+                      class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer transition-colors shrink-0"
+                    >
+                      <i class="fa-solid fa-paper-plane mr-1"></i>Send Reply
+                    </button>
+                  </form>
+                </div>
+              `;
+            })
+            .join("");
+
+          adminSupportListWrap
+            .querySelectorAll(".close-ticket-btn")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const ticketId = btn.getAttribute("data-close-ticket-id");
+                markTicketClosedFrontend(ticketId);
+                btn.closest(".support-ticket-card")?.remove();
+                adminSupportStatusMsg.textContent = `Ticket #${ticketId} closed and removed from view.`;
+                adminSupportStatusMsg.className =
+                  "text-xs font-semibold text-slate-600 mb-3";
+
+                if (
+                  !adminSupportListWrap.querySelector(".support-ticket-card")
+                ) {
+                  adminSupportListWrap.innerHTML = `<p class="text-sm text-slate-500">No open support messages.</p>`;
+                }
+              });
+            });
+
+          adminSupportListWrap
+            .querySelectorAll(".support-reply-input")
+            .forEach((textarea) => {
+              textarea.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  textarea.closest("form")?.requestSubmit();
+                }
+              });
+            });
+
+          adminSupportListWrap
+            .querySelectorAll(".support-reply-form")
+            .forEach((form) => {
+              form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const supportId = form.getAttribute("data-support-id");
+                const input = form.querySelector(".support-reply-input");
+                const replyText = input ? input.value.trim() : "";
+
+                if (!replyText) {
+                  adminSupportStatusMsg.textContent =
+                    "Please enter a reply before sending.";
+                  adminSupportStatusMsg.className =
+                    "text-xs font-semibold text-rose-600 mb-3";
+                  return;
+                }
+
+                adminSupportStatusMsg.textContent = `Sending reply for message #${supportId}...`;
+                adminSupportStatusMsg.className =
+                  "text-xs font-medium text-slate-600 mb-3";
+
+                try {
+                  const res = await fetch(
+                    `/api/admin/support/${supportId}/reply`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ reply: replyText }),
+                    },
+                  );
+                  const resData = await res.json();
+
+                  if (!res.ok) {
+                    adminSupportStatusMsg.textContent = formatApiError(
+                      resData,
+                      "Failed to send reply.",
+                    );
+                    adminSupportStatusMsg.className =
+                      "text-xs font-semibold text-rose-600 mb-3";
+                    return;
+                  }
+
+                  adminSupportStatusMsg.textContent = `Reply saved for message #${supportId}.`;
+                  adminSupportStatusMsg.className =
+                    "text-xs font-semibold text-emerald-600 mb-3";
+                  await loadAdminSupportMessages();
+                } catch (err) {
+                  console.error(err);
+                  adminSupportStatusMsg.textContent =
+                    "Network error while sending reply.";
+                  adminSupportStatusMsg.className =
+                    "text-xs font-semibold text-rose-600 mb-3";
+                }
+              });
+            });
+        } catch (err) {
+          console.error(err);
+          adminSupportListWrap.innerHTML = `<p class="text-sm text-rose-600">Failed to load support messages.</p>`;
+        }
+      }
+
+      document
+        .getElementById("refreshAdminBooksBtn")
+        ?.addEventListener("click", loadAdminBooks);
+
+      document
+        .getElementById("refreshAdminSupportBtn")
+        ?.addEventListener("click", loadAdminSupportMessages);
+
+      updateAuthUI();
+      syncHeaderPfpFromAccount();
+      loadAdminBooks();
+      loadAdminSupportMessages();
+    </script>
+  </body>
 </html>

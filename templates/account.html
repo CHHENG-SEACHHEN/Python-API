@@ -1,8 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
-    <title>Flamingo - Sign In</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flamingo - Account</title>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
       rel="stylesheet"
@@ -10,22 +11,834 @@
     <link href="/static/css/output.css" rel="stylesheet" />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
-      integrity="..."
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css"
+      integrity="sha512-ApSLB1Pd3/bZN8fWB/RG9YhN/7bd9Hkf3AGaE2mPfebjrxagjuBtx2GcgdqIlJkUzwylBo61r9Xa9NmgBI0swA=="
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-</head>
-<body class="min-h-screen flex flex-col">
-    <header class="w-full p-4">
-      <a
-        href="/"
-        class="inline-flex items-center text-pink-600 font-bold text-lg"
-      >
-        <i class="fa-solid fa-arrow-left-long mr-4"></i>
-        <span class="hover:underline">Back to Home</span>
-      </a>
+  </head>
+  <body class="min-h-screen flex flex-col bg-pink-50/40 text-slate-800">
+    <!-- Top Header: Brand on left, User button on top right, NO nav links -->
+    <header class="bg-pink-400 h-[90px] px-4 flex items-center justify-between">
+      <div class="flex items-center">
+        <a href="/" class="flex items-center">
+          <img
+            src="/static/image/flamingo.png"
+            alt="flamingo logo"
+            class="rounded-full size-[67px]"
+          />
+          <span class="text-pink-100 font-bold text-[24px] ml-4"
+            >Flamingo Swain Book</span
+          >
+        </a>
+      </div>
+
+      <!-- Top-Right User Button -->
+      <div class="flex items-center pr-2">
+        <a
+          href="/login"
+          class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+          title="Log in"
+        >
+          <i class="fa-solid fa-circle-user mr-1"></i>Login
+        </a>
+
+        <div class="auth-signed-in hidden relative inline-block text-left">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
+            title="Account"
+          >
+            <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+            <img
+              src=""
+              alt="User avatar"
+              class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+            />
+          </button>
+
+          <div
+            role="menu"
+            class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+          >
+            <a
+              href="/account"
+              role="menuitem"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-pink-600 bg-pink-50 transition-colors"
+            >
+              <i class="fa-solid fa-user w-4 text-pink-500"></i>
+              <span>Account</span>
+            </a>
+
+            <a
+              href="/admin"
+              role="menuitem"
+              class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+              <span>Admin</span>
+            </a>
+
+            <a
+              href="/cashier"
+              role="menuitem"
+              class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+              <span>Cashier</span>
+            </a>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+            >
+              <i class="fa-solid fa-right-from-bracket w-4"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
-    
-</body>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+      <!-- Not Signed In State -->
+      <div
+        id="notSignedInCard"
+        class="hidden max-w-md mx-auto bg-white border-2 border-pink-300 rounded-2xl p-6 text-center shadow-sm mt-10"
+      >
+        <i class="fa-solid fa-user-lock text-4xl text-pink-500 mb-3"></i>
+        <h1 class="text-xl font-bold text-slate-800">You are not signed in</h1>
+        <p class="text-sm text-slate-600 mt-2 mb-5">
+          Sign in to view your profile, PFP, order status, order history, and
+          support replies.
+        </p>
+        <a
+          href="/login"
+          class="inline-block bg-pink-600 hover:bg-pink-700 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors"
+        >
+          Go to Sign In
+        </a>
+      </div>
+
+      <!-- Account Content -->
+      <div
+        id="accountDashboard"
+        class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
+        <!-- LEFT SCREEN: Order Status & Order History -->
+        <section class="lg:col-span-5 space-y-6">
+          <div
+            class="bg-white border-2 border-pink-200 rounded-2xl p-5 shadow-sm"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-pink-600">
+                <i class="fa-solid fa-truck-fast mr-2"></i>Order Status
+              </h2>
+              <span class="text-xs font-medium text-slate-500"
+                >Pending &amp; Delivered</span
+              >
+            </div>
+            <div id="orderStatusList" class="space-y-3">
+              <p class="text-sm text-slate-500">Loading order status...</p>
+            </div>
+          </div>
+
+          <div
+            class="bg-white border-2 border-pink-200 rounded-2xl p-5 shadow-sm"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-pink-600">
+                <i class="fa-solid fa-clock-rotate-left mr-2"></i>Order History
+              </h2>
+            </div>
+            <div id="orderHistoryList" class="space-y-3">
+              <p class="text-sm text-slate-500">Loading order history...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT SCREEN: Account Info, PFP File Upload, and Support Replies -->
+        <section class="lg:col-span-7 space-y-6">
+          <div
+            class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+          >
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div class="shrink-0 text-center">
+                <div
+                  class="relative size-28 rounded-full border-4 border-pink-300 bg-pink-100 flex items-center justify-center overflow-hidden mx-auto shadow-sm"
+                >
+                  <i
+                    id="profilePfpFallbackIcon"
+                    class="fa-solid fa-user text-4xl text-pink-500"
+                  ></i>
+                  <img
+                    id="profilePfpPreview"
+                    src=""
+                    alt="Profile Picture"
+                    class="hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+                  />
+                </div>
+                <button
+                  id="togglePfpMakerBtn"
+                  type="button"
+                  class="mt-3 text-xs font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
+                >
+                  <i class="fa-solid fa-camera mr-1"></i>Change PFP
+                </button>
+              </div>
+
+              <div class="flex-1 w-full space-y-2.5">
+                <h1 class="text-2xl font-bold text-slate-800">My Account</h1>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div
+                    class="bg-pink-50/70 border border-pink-100 rounded-xl p-3"
+                  >
+                    <p class="text-xs font-semibold uppercase text-slate-500">
+                      Username
+                    </p>
+                    <p
+                      id="acctUsername"
+                      class="text-base font-bold text-slate-800 mt-0.5"
+                    >
+                      —
+                    </p>
+                  </div>
+
+                  <div
+                    class="bg-pink-50/70 border border-pink-100 rounded-xl p-3"
+                  >
+                    <p class="text-xs font-semibold uppercase text-slate-500">
+                      Email
+                    </p>
+                    <p
+                      id="acctMaskedEmail"
+                      class="text-base font-bold text-slate-800 mt-0.5 font-mono"
+                    >
+                      —
+                    </p>
+                  </div>
+
+                  <div
+                    class="bg-pink-50/70 border border-pink-100 rounded-xl p-3 sm:col-span-2"
+                  >
+                    <p class="text-xs font-semibold uppercase text-slate-500">
+                      Account Created
+                    </p>
+                    <p
+                      id="acctCreatedDate"
+                      class="text-sm font-semibold text-slate-700 mt-0.5"
+                    >
+                      —
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PFP File Uploader (16MB max -> MySQL MEDIUMBLOB) -->
+            <div
+              id="pfpMakerPanel"
+              class="hidden mt-6 pt-5 border-t border-pink-100 space-y-3"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold text-pink-600">
+                  Upload Profile Picture (Max 16 MB)
+                </h3>
+                <span class="text-xs text-slate-500"
+                  >Saved to MySQL <code>profile_picture</code></span
+                >
+              </div>
+
+              <div class="bg-pink-50/60 border border-pink-200 rounded-xl p-3">
+                <label
+                  for="pfpFileInput"
+                  class="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
+                  Choose an image file (PNG, JPG, WEBP, GIF — 16 MB max)
+                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    id="pfpFileInput"
+                    type="file"
+                    accept="image/*"
+                    class="text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-700 cursor-pointer"
+                  />
+                  <button
+                    id="uploadPfpFileBtn"
+                    type="button"
+                    class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer transition-colors"
+                  >
+                    Save PFP
+                  </button>
+                </div>
+              </div>
+
+              <p
+                id="pfpStatusMsg"
+                class="text-xs font-medium text-slate-600 min-h-4"
+              ></p>
+            </div>
+          </div>
+
+          <!-- Support Messages & Replies Card -->
+          <div
+            class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+          >
+            <h2 class="text-xl font-bold text-pink-600 mb-3">
+              <i class="fa-solid fa-headset mr-2"></i>Support Messages &amp;
+              Replies
+            </h2>
+            <div id="supportRepliesContainer" class="space-y-3">
+              <p class="text-sm text-slate-500">Checking support messages...</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
+      <div class="flex justify-center text-white">
+        <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
+      </div>
+    </footer>
+
+    <script>
+      const MAX_PFP_BYTES = 16 * 1024 * 1024;
+      const MAX_ORDER_HISTORY = 10;
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function maskEmail(email) {
+        if (!email || !email.includes("@")) return email || "—";
+        const [local, domain] = email.split("@");
+        if (!local) return `****@${domain}`;
+        if (local.length <= 2) {
+          return `${local[0]}*${local.length > 1 ? local[1] : ""}@${domain}`;
+        }
+        const firstTwo = local.slice(0, 2);
+        const lastTwo = local.slice(-2);
+        const starCount = Math.max(2, local.length - 4);
+        return `${firstTwo}${"*".repeat(starCount)}${lastTwo}@${domain}`;
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "—";
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return String(dateStr);
+        return d.toLocaleString();
+      }
+
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
+      }
+
+      function setMenuItemVisibility(elements, shouldShow) {
+        elements.forEach((el) => {
+          if (shouldShow) {
+            el.classList.remove("hidden");
+            el.style.display = "flex";
+          } else {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          }
+        });
+      }
+
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      function setProfilePreview(pfpUrl) {
+        const pfpPreview = document.getElementById("profilePfpPreview");
+        const pfpIcon = document.getElementById("profilePfpFallbackIcon");
+        if (!pfpUrl) {
+          pfpPreview.removeAttribute("src");
+          pfpPreview.classList.add("hidden");
+          pfpIcon.classList.remove("hidden");
+          applyHeaderPfp("");
+          return;
+        }
+
+        pfpPreview.onerror = () => {
+          pfpPreview.removeAttribute("src");
+          pfpPreview.classList.add("hidden");
+          pfpIcon.classList.remove("hidden");
+          applyHeaderPfp("");
+        };
+        pfpPreview.onload = () => {
+          pfpPreview.classList.remove("hidden");
+          pfpIcon.classList.add("hidden");
+        };
+        pfpPreview.src = pfpUrl;
+        applyHeaderPfp(pfpUrl);
+      }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
+        );
+        const userTypeId =
+          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
+        const canSeeAdmin = userTypeId === "2";
+        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
+        const cashierMenuItems =
+          document.querySelectorAll(".cashier-menu-item");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+
+        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
+        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+          closeAllAccountMenus();
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeAllAccountMenus();
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
+          localStorage.removeItem("flamingo_user_id");
+          localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_name");
+          localStorage.removeItem("flamingo_user_email");
+          updateAuthUI();
+          window.location.href = "/login";
+        });
+      });
+
+      updateAuthUI();
+
+      function renderOrders(orders) {
+        const statusList = document.getElementById("orderStatusList");
+        const historyList = document.getElementById("orderHistoryList");
+
+        const allOrders = Array.isArray(orders) ? orders : [];
+        const cappedHistoryOrders = allOrders.slice(0, MAX_ORDER_HISTORY);
+
+        if (allOrders.length === 0) {
+          statusList.innerHTML = `<p class="text-sm text-slate-500">No active orders yet.</p>`;
+        } else {
+          statusList.innerHTML = allOrders
+            .map((order) => {
+              const statusText = order.order_status || "Pending";
+              const isDelivered = statusText.toLowerCase() === "delivered";
+              const badgeClass = isDelivered
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-amber-100 text-amber-700";
+
+              return `
+                <div class="order-status-item border border-pink-100 bg-pink-50/50 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">Order #${escapeHtml(order.order_id)}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Date: ${escapeHtml(formatDate(order.order_date))}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full ${badgeClass}">
+                      ${escapeHtml(statusText)}
+                    </span>
+                    ${
+                      isDelivered
+                        ? `<button
+                            type="button"
+                            class="received-order-btn text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg cursor-pointer transition-colors"
+                          >
+                            Received
+                          </button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        if (cappedHistoryOrders.length === 0) {
+          historyList.innerHTML = `<p class="text-sm text-slate-500">No order history yet.</p>`;
+        } else {
+          historyList.innerHTML = cappedHistoryOrders
+            .map((order) => {
+              const itemsSummary =
+                Array.isArray(order.items) && order.items.length
+                  ? order.items
+                      .map(
+                        (it) =>
+                          `${escapeHtml(it.product_name)} ×${escapeHtml(it.quantity)}`,
+                      )
+                      .join(", ")
+                  : "Books";
+
+              return `
+                <div class="border border-slate-200 rounded-xl p-3.5 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-pink-600">Order #${escapeHtml(order.order_id)}</span>
+                    <span class="text-sm font-bold text-slate-800">$${Number(order.total_price ?? 0).toFixed(2)}</span>
+                  </div>
+                  <p class="text-xs text-slate-500">${escapeHtml(formatDate(order.order_date))} • ${escapeHtml(order.order_status || "Pending")}</p>
+                  <p class="text-xs text-slate-600">${itemsSummary}</p>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        statusList.querySelectorAll(".received-order-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btn.closest(".order-status-item")?.remove();
+            if (!statusList.querySelector(".order-status-item")) {
+              statusList.innerHTML = `<p class="text-sm text-slate-500">No active orders yet.</p>`;
+            }
+          });
+        });
+      }
+
+      const CLOSED_TICKETS_STORAGE_KEY = "flamingo_closed_support_tickets";
+
+      function getClosedTicketIds() {
+        try {
+          const raw = localStorage.getItem(CLOSED_TICKETS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function renderSupportReplies(replies) {
+        const container = document.getElementById("supportRepliesContainer");
+        const closedIds = new Set(getClosedTicketIds());
+        const list = Array.isArray(replies)
+          ? replies.filter(
+              (r) =>
+                !closedIds.has(String(r.support_id)) &&
+                r.reply &&
+                String(r.reply).trim() !== "",
+            )
+          : [];
+
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-sm text-slate-500">No active support replies.</p>`;
+          return;
+        }
+
+        container.innerHTML = list
+          .map(
+            (item) => `
+              <div class="border border-pink-200 bg-pink-50/50 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-pink-600">Ticket #${escapeHtml(item.support_id)}</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(maskEmail(item.support_email))}</span>
+                </div>
+                ${
+                  item.support_message
+                    ? `<p class="text-xs text-slate-600 whitespace-pre-line"><span class="font-semibold">Your message:</span> ${escapeHtml(item.support_message)}</p>`
+                    : ""
+                }
+                <div class="bg-white border border-pink-100 rounded-lg p-3">
+                  <p class="text-xs font-bold text-emerald-700 mb-0.5">
+                    <i class="fa-solid fa-reply mr-1"></i>Support Reply
+                  </p>
+                  <p class="text-sm text-slate-800 whitespace-pre-line">${escapeHtml(item.reply)}</p>
+                </div>
+
+                <form class="user-ticket-reply-form space-y-2" data-support-id="${escapeHtml(item.support_id)}">
+                  <textarea
+                    rows="2"
+                    required
+                    maxlength="1000"
+                    placeholder="Reply back to support... (Enter to send, Shift+Enter for new line)"
+                    class="user-ticket-reply-input w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-white resize-y"
+                  ></textarea>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="user-ticket-reply-status text-xs font-medium text-slate-500"></span>
+                    <button
+                      type="submit"
+                      class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg cursor-pointer transition-colors"
+                    >
+                      <i class="fa-solid fa-paper-plane mr-1"></i>Reply
+                    </button>
+                  </div>
+                </form>
+              </div>
+            `,
+          )
+          .join("");
+
+        container
+          .querySelectorAll(".user-ticket-reply-input")
+          .forEach((textarea) => {
+            textarea.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                textarea.closest("form")?.requestSubmit();
+              }
+            });
+          });
+
+        container
+          .querySelectorAll(".user-ticket-reply-form")
+          .forEach((form) => {
+            form.addEventListener("submit", async (event) => {
+              event.preventDefault();
+              const supportId = form.getAttribute("data-support-id");
+              const textarea = form.querySelector(".user-ticket-reply-input");
+              const statusEl = form.querySelector(".user-ticket-reply-status");
+              const replyText = textarea ? textarea.value.trim() : "";
+
+              if (!replyText) {
+                if (statusEl) {
+                  statusEl.textContent = "Please write a reply first.";
+                  statusEl.className =
+                    "user-ticket-reply-status text-xs font-semibold text-rose-600";
+                }
+                return;
+              }
+
+              if (statusEl) {
+                statusEl.textContent = "Sending reply...";
+                statusEl.className =
+                  "user-ticket-reply-status text-xs font-medium text-slate-500";
+              }
+
+              try {
+                const res = await fetch(
+                  `/api/account/support/${supportId}/reply`,
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reply: replyText }),
+                  },
+                );
+                const data = await res.json();
+
+                if (!res.ok) {
+                  if (statusEl) {
+                    statusEl.textContent =
+                      data.detail || "Failed to send reply.";
+                    statusEl.className =
+                      "user-ticket-reply-status text-xs font-semibold text-rose-600";
+                  }
+                  return;
+                }
+
+                textarea.value = "";
+                await loadAccountPage();
+              } catch (err) {
+                console.error(err);
+                if (statusEl) {
+                  statusEl.textContent = "Network error sending reply.";
+                  statusEl.className =
+                    "user-ticket-reply-status text-xs font-semibold text-rose-600";
+                }
+              }
+            });
+          });
+      }
+
+      async function loadAccountPage() {
+        const notSignedInCard = document.getElementById("notSignedInCard");
+        const accountDashboard = document.getElementById("accountDashboard");
+
+        try {
+          const res = await fetch("/api/account");
+          if (res.status === 401) {
+            notSignedInCard.classList.remove("hidden");
+            accountDashboard.classList.add("hidden");
+            return;
+          }
+
+          const data = await res.json();
+          if (!res.ok) {
+            notSignedInCard.classList.remove("hidden");
+            accountDashboard.classList.add("hidden");
+            return;
+          }
+
+          notSignedInCard.classList.add("hidden");
+          accountDashboard.classList.remove("hidden");
+
+          const user = data.user;
+          document.getElementById("acctUsername").textContent =
+            user.user_name || "—";
+          document.getElementById("acctMaskedEmail").textContent = maskEmail(
+            user.email,
+          );
+          document.getElementById("acctCreatedDate").textContent = formatDate(
+            user.create_date,
+          );
+
+          if (user.has_profile_picture) {
+            setProfilePreview(
+              `/api/account/pfp/${user.user_id}?t=${Date.now()}`,
+            );
+          } else {
+            setProfilePreview("");
+          }
+
+          renderOrders(data.orders || []);
+          renderSupportReplies(data.support_replies || []);
+        } catch (err) {
+          console.error("Failed to load account:", err);
+        }
+      }
+
+      const togglePfpMakerBtn = document.getElementById("togglePfpMakerBtn");
+      const pfpMakerPanel = document.getElementById("pfpMakerPanel");
+      const pfpStatusMsg = document.getElementById("pfpStatusMsg");
+      const pfpFileInput = document.getElementById("pfpFileInput");
+      const uploadPfpFileBtn = document.getElementById("uploadPfpFileBtn");
+
+      togglePfpMakerBtn.addEventListener("click", () => {
+        pfpMakerPanel.classList.toggle("hidden");
+      });
+
+      uploadPfpFileBtn.addEventListener("click", async () => {
+        const file = pfpFileInput.files?.[0];
+        if (!file) {
+          pfpStatusMsg.textContent = "Please choose an image file first.";
+          pfpStatusMsg.className = "text-xs font-semibold text-rose-600";
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          pfpStatusMsg.textContent = "Please select a valid image file.";
+          pfpStatusMsg.className = "text-xs font-semibold text-rose-600";
+          return;
+        }
+        if (file.size > MAX_PFP_BYTES) {
+          pfpStatusMsg.textContent = "File size must be 16 MB or less.";
+          pfpStatusMsg.className = "text-xs font-semibold text-rose-600";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file, file.name);
+
+        pfpStatusMsg.textContent = "Saving profile picture...";
+        pfpStatusMsg.className = "text-xs font-medium text-slate-600";
+
+        try {
+          const res = await fetch("/api/account/pfp", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            pfpStatusMsg.textContent = data.detail || "Failed to save PFP.";
+            pfpStatusMsg.className = "text-xs font-semibold text-rose-600";
+            return;
+          }
+
+          pfpStatusMsg.textContent = "Profile picture updated!";
+          pfpStatusMsg.className = "text-xs font-semibold text-emerald-600";
+          pfpFileInput.value = "";
+          await loadAccountPage();
+        } catch (err) {
+          console.error(err);
+          pfpStatusMsg.textContent = "Error uploading PFP.";
+          pfpStatusMsg.className = "text-xs font-semibold text-rose-600";
+        }
+      });
+
+      loadAccountPage();
+    </script>
+  </body>
 </html>

@@ -1,7 +1,8 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flamingo - Cashier</title>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
@@ -11,21 +12,633 @@
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
-      integrity="..."
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-</head>
-<body class="min-h-screen flex flex-col">
-    <header class="w-full p-4">
-      <a
-        href="/"
-        class="inline-flex items-center text-pink-600 font-bold text-lg"
-      >
-        <i class="fa-solid fa-arrow-left-long mr-4"></i>
-        <span class="hover:underline">Back to Home</span>
-      </a>
+  </head>
+  <body class="min-h-screen flex flex-col bg-pink-50/40 text-slate-800">
+    <!-- Top Header: Brand on left, User button on top right, NO nav links -->
+    <header class="bg-pink-400 h-[90px] px-4 flex items-center justify-between">
+      <div class="flex items-center">
+        <a href="/" class="flex items-center">
+          <img
+            src="/static/image/flamingo.png"
+            alt="flamingo logo"
+            class="rounded-full size-[67px]"
+          />
+          <span class="text-pink-100 font-bold text-[24px] ml-4"
+            >Flamingo Swain Book</span
+          >
+        </a>
+      </div>
+
+      <!-- Top-Right User Button -->
+      <div class="flex items-center pr-2">
+        <a
+          href="/login"
+          class="auth-login-link text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
+          title="Log in"
+        >
+          <i class="fa-solid fa-circle-user mr-1"></i>Login
+        </a>
+
+        <div class="auth-signed-in hidden relative inline-block text-left">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            class="account-menu-btn relative inline-flex items-center justify-center size-10 rounded-full bg-pink-100 text-pink-500 overflow-hidden transition-colors hover:bg-pink-200 hover:text-pink-700 cursor-pointer align-middle border-2 border-pink-100"
+            title="Account"
+          >
+            <i class="header-pfp-icon fa-solid fa-user text-lg"></i>
+            <img
+              src=""
+              alt="User avatar"
+              class="header-pfp-img hidden absolute inset-0 w-full h-full object-cover bg-pink-100"
+            />
+          </button>
+
+          <div
+            role="menu"
+            class="account-menu-dropdown hidden absolute right-0 mt-2 w-44 rounded-xl bg-white border border-pink-200 shadow-lg py-1.5 z-50"
+          >
+            <a
+              href="/account"
+              role="menuitem"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-user w-4 text-pink-500"></i>
+              <span>Account</span>
+            </a>
+
+            <a
+              href="/admin"
+              role="menuitem"
+              class="admin-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+            >
+              <i class="fa-solid fa-shield-halved w-4 text-pink-500"></i>
+              <span>Admin</span>
+            </a>
+
+            <a
+              href="/cashier"
+              role="menuitem"
+              class="cashier-menu-item hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-pink-600 bg-pink-50 transition-colors"
+            >
+              <i class="fa-solid fa-cash-register w-4 text-pink-500"></i>
+              <span>Cashier</span>
+            </a>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="sign-out-btn w-full flex items-center gap-2 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+            >
+              <i class="fa-solid fa-right-from-bracket w-4"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
-    
-</body>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
+      <!-- Top Banner -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+      >
+        <div>
+          <h1 class="text-2xl font-bold text-pink-600">
+            <i class="fa-solid fa-cash-register mr-2"></i>Cashier Orders
+          </h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Mark <strong>Pending</strong> payments as <strong>Paid</strong> and move orders from <strong>Pending</strong> to <strong>Delivered</strong> (requires payment status <strong>Paid</strong>). Delivered container keeps up to 20 orders.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            href="/"
+            class="text-xs font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-3.5 py-2 rounded-lg transition-colors"
+          >
+            View Storefront
+          </a>
+          <button
+            id="refreshCashierOrdersBtn"
+            type="button"
+            class="text-xs font-semibold bg-pink-600 text-white hover:bg-pink-700 px-3.5 py-2 rounded-lg cursor-pointer transition-colors"
+          >
+            <i class="fa-solid fa-rotate-right mr-1"></i>Refresh Orders
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white border-2 border-pink-200 rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase text-slate-500">Pending Orders</p>
+          <p id="cashierPendingOrderCount" class="text-2xl font-bold text-amber-600 mt-1">—</p>
+        </div>
+      </div>
+
+      <p
+        id="cashierOrderStatusMsg"
+        class="text-xs font-medium text-slate-600 min-h-4"
+      ></p>
+
+      <!-- Container 1: Pending Orders -->
+      <section class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-pink-600">
+            <i class="fa-solid fa-clock mr-2 text-amber-500"></i>Pending Orders
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Mark payment as <strong>Paid</strong>, then change status to <strong>Delivered</strong> to move an order into the Delivered container.
+          </p>
+        </div>
+
+        <div id="cashierPendingOrdersWrap" class="overflow-x-auto">
+          <p class="text-sm text-slate-500">Loading pending orders...</p>
+        </div>
+      </section>
+
+      <!-- Container 2: Delivered Orders (Capped at 20) -->
+      <section class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-pink-600">
+            <i class="fa-solid fa-circle-check mr-2 text-emerald-600"></i>Delivered Orders
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Displays up to 20 delivered orders. Any delivered order past 20 is automatically removed from this list.
+          </p>
+        </div>
+
+        <div id="cashierDeliveredOrdersWrap" class="overflow-x-auto">
+          <p class="text-sm text-slate-500">Loading delivered orders...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
+      <div class="flex justify-center text-white">
+        <p class="flex items-center">© 2026 BookNest. Made by our Team.</p>
+      </div>
+    </footer>
+
+    <script>
+      const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
+      const accountMenuDropdowns = document.querySelectorAll(
+        ".account-menu-dropdown",
+      );
+      const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      function closeAllAccountMenus() {
+        accountMenuDropdowns.forEach((dropdown) => {
+          dropdown.classList.add("hidden");
+          dropdown.style.display = "none";
+        });
+        accountMenuBtns.forEach((btn) =>
+          btn.setAttribute("aria-expanded", "false"),
+        );
+      }
+
+      function setMenuItemVisibility(elements, shouldShow) {
+        elements.forEach((el) => {
+          if (shouldShow) {
+            el.classList.remove("hidden");
+            el.style.display = "flex";
+          } else {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          }
+        });
+      }
+
+      function updateAuthUI() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
+        const isSignedIn = Boolean(
+          rawUserId &&
+          rawUserId.trim() !== "" &&
+          rawUserId !== "null" &&
+          rawUserId !== "undefined",
+        );
+        const userTypeId =
+          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
+        const canSeeAdmin = userTypeId === "2";
+        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+
+        const loginLinks = document.querySelectorAll(".auth-login-link");
+        const signedInLinks = document.querySelectorAll(".auth-signed-in");
+        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
+        const cashierMenuItems =
+          document.querySelectorAll(".cashier-menu-item");
+
+        if (isSignedIn) {
+          loginLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+        } else {
+          closeAllAccountMenus();
+          loginLinks.forEach((el) => {
+            el.classList.remove("hidden");
+            el.style.display = "";
+          });
+          signedInLinks.forEach((el) => {
+            el.classList.add("hidden");
+            el.style.display = "none";
+          });
+        }
+
+        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
+        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+      }
+
+      accountMenuBtns.forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wrapper = btn.closest(".auth-signed-in");
+          const dropdown = wrapper?.querySelector(".account-menu-dropdown");
+          const isOpen = dropdown && !dropdown.classList.contains("hidden");
+
+          closeAllAccountMenus();
+
+          if (!isOpen && dropdown) {
+            dropdown.classList.remove("hidden");
+            dropdown.style.display = "block";
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".account-menu-dropdown") &&
+          !event.target.closest(".account-menu-btn")
+        ) {
+          closeAllAccountMenus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAllAccountMenus();
+        }
+      });
+
+      signOutBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
+          localStorage.removeItem("flamingo_user_id");
+          localStorage.removeItem("flamingo_user_type_id");
+          localStorage.removeItem("flamingo_user_email");
+          applyHeaderPfp("");
+          updateAuthUI();
+          window.location.href = "/login";
+        });
+      });
+
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
+
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
+        }
+
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      async function syncHeaderPfpFromAccount() {
+        const rawUserId = localStorage.getItem("flamingo_user_id");
+        if (
+          !rawUserId ||
+          rawUserId.trim() === "" ||
+          rawUserId === "null" ||
+          rawUserId === "undefined"
+        ) {
+          applyHeaderPfp("");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/account");
+          if (!res.ok) {
+            applyHeaderPfp("");
+            return;
+          }
+          const data = await res.json();
+          const user = data.user;
+          if (user && user.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+        } catch {
+          applyHeaderPfp("");
+        }
+      }
+
+      const MAX_DELIVERED_ORDERS = 20;
+      const cashierPendingOrdersWrap = document.getElementById("cashierPendingOrdersWrap");
+      const cashierDeliveredOrdersWrap = document.getElementById("cashierDeliveredOrdersWrap");
+      const cashierOrderStatusMsg = document.getElementById("cashierOrderStatusMsg");
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "—";
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return String(dateStr);
+        return d.toLocaleString();
+      }
+
+      function formatApiError(data, fallback = "Request failed.") {
+        if (!data) return fallback;
+        if (typeof data.detail === "string") return data.detail;
+        if (Array.isArray(data.detail)) {
+          return data.detail
+            .map((err) => {
+              if (typeof err === "string") return err;
+              const field = Array.isArray(err?.loc)
+                ? err.loc.filter((part) => part !== "body").join(".")
+                : "";
+              return field
+                ? `${field}: ${err?.msg || "Invalid value"}`
+                : err?.msg || JSON.stringify(err);
+            })
+            .join("; ");
+        }
+        return data.message || fallback;
+      }
+
+      function renderOrdersTable(orders, emptyText) {
+        if (!orders.length) {
+          return `<p class="text-sm text-slate-500">${escapeHtml(emptyText)}</p>`;
+        }
+
+        return `
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-pink-200 text-pink-600">
+                <th class="py-2.5 pr-3">Order ID</th>
+                <th class="py-2.5 pr-3">User ID</th>
+                <th class="py-2.5 pr-3">Customer</th>
+                <th class="py-2.5 pr-3">Date</th>
+                <th class="py-2.5 pr-3">Items</th>
+                <th class="py-2.5 pr-3">Total</th>
+                <th class="py-2.5 pr-3">Payment</th>
+                <th class="py-2.5 pr-3">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-pink-100">
+              ${orders
+                .map((o) => {
+                  const currentStatus =
+                    o.order_status === "Delivered" ? "Delivered" : "Pending";
+                  const rawPayment = o.payment_status ?? o.paymentstatus;
+                  const paymentStatus = rawPayment === "Paid" ? "Paid" : "Pending";
+                  const itemsText =
+                    Array.isArray(o.items) && o.items.length
+                      ? o.items
+                          .map(
+                            (it) =>
+                              `${escapeHtml(it.product_name)} ×${escapeHtml(it.quantity)}`,
+                          )
+                          .join(", ")
+                      : "—";
+
+                  return `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-mono font-bold text-pink-600">#${escapeHtml(o.order_id)}</td>
+                      <td class="py-2.5 pr-3 font-mono">${escapeHtml(o.user_id ?? "—")}</td>
+                      <td class="py-2.5 pr-3">
+                        <div class="font-semibold text-slate-800">${escapeHtml(o.user_name)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(o.email)}</div>
+                      </td>
+                      <td class="py-2.5 pr-3 text-xs text-slate-600">${escapeHtml(formatDate(o.order_date))}</td>
+                      <td class="py-2.5 pr-3 text-xs text-slate-600 max-w-xs">${itemsText}</td>
+                      <td class="py-2.5 pr-3 font-semibold">$${Number(o.total_price ?? 0).toFixed(2)}</td>
+                      <td class="py-2.5 pr-3">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+                            paymentStatus === "Paid"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-amber-100 text-amber-700"
+                          }">${escapeHtml(paymentStatus)}</span>
+                          ${
+                            paymentStatus === "Pending"
+                              ? `<button
+                                  type="button"
+                                  data-mark-paid-order-id="${escapeHtml(o.order_id)}"
+                                  class="mark-paid-btn text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg cursor-pointer transition-colors"
+                                >
+                                  Mark Paid
+                                </button>`
+                              : ""
+                          }
+                        </div>
+                      </td>
+                      <td class="py-2.5 pr-3">
+                        <select
+                          data-order-id="${escapeHtml(o.order_id)}"
+                          data-payment-status="${escapeHtml(paymentStatus)}"
+                          data-prev-status="${escapeHtml(currentStatus)}"
+                          class="order-status-select border border-pink-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                            currentStatus === "Delivered"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
+                          }"
+                        >
+                          <option value="Pending" ${currentStatus === "Pending" ? "selected" : ""}>Pending</option>
+                          <option value="Delivered" ${currentStatus === "Delivered" ? "selected" : ""}>Delivered</option>
+                        </select>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function bindOrderActions() {
+        document.querySelectorAll(".mark-paid-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const orderId = btn.getAttribute("data-mark-paid-order-id");
+            cashierOrderStatusMsg.textContent = `Marking Order #${orderId} payment as Paid...`;
+            cashierOrderStatusMsg.className =
+              "text-xs font-medium text-slate-600";
+
+            try {
+              const patchRes = await fetch(
+                `/api/admin/orders/${orderId}/payment`,
+                {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ payment_status: "Paid" }),
+                },
+              );
+              const patchData = await patchRes.json();
+              if (!patchRes.ok) {
+                cashierOrderStatusMsg.textContent = formatApiError(
+                  patchData,
+                  "Failed to update payment status.",
+                );
+                cashierOrderStatusMsg.className =
+                  "text-xs font-semibold text-rose-600";
+                return;
+              }
+
+              cashierOrderStatusMsg.textContent = `Order #${orderId} payment marked as Paid.`;
+              cashierOrderStatusMsg.className =
+                "text-xs font-semibold text-emerald-600";
+              await loadCashierOrders();
+            } catch (err) {
+              console.error(err);
+              cashierOrderStatusMsg.textContent =
+                "Network error while updating payment status.";
+              cashierOrderStatusMsg.className =
+                "text-xs font-semibold text-rose-600";
+            }
+          });
+        });
+
+        document.querySelectorAll(".order-status-select").forEach((select) => {
+          select.addEventListener("change", async () => {
+            const orderId = select.getAttribute("data-order-id");
+            const paymentStatus = select.getAttribute("data-payment-status");
+            const prevStatus = select.getAttribute("data-prev-status");
+            const newStatus = select.value;
+
+            if (newStatus === "Delivered" && paymentStatus !== "Paid") {
+              select.value = prevStatus;
+              cashierOrderStatusMsg.textContent = `Order #${orderId} must be Paid before setting status to Delivered.`;
+              cashierOrderStatusMsg.className =
+                "text-xs font-semibold text-rose-600";
+              return;
+            }
+
+            cashierOrderStatusMsg.textContent = `Updating Order #${orderId} to ${newStatus}...`;
+            cashierOrderStatusMsg.className =
+              "text-xs font-medium text-slate-600";
+
+            try {
+              const patchRes = await fetch(
+                `/api/admin/orders/${orderId}/status`,
+                {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ order_status: newStatus }),
+                },
+              );
+              const patchData = await patchRes.json();
+              if (!patchRes.ok) {
+                select.value = prevStatus;
+                cashierOrderStatusMsg.textContent = formatApiError(
+                  patchData,
+                  "Failed to update order status.",
+                );
+                cashierOrderStatusMsg.className =
+                  "text-xs font-semibold text-rose-600";
+                return;
+              }
+
+              cashierOrderStatusMsg.textContent = `Order #${orderId} marked as ${newStatus}.`;
+              cashierOrderStatusMsg.className =
+                "text-xs font-semibold text-emerald-600";
+              await loadCashierOrders();
+            } catch (err) {
+              console.error(err);
+              select.value = prevStatus;
+              cashierOrderStatusMsg.textContent =
+                "Network error while updating order status.";
+              cashierOrderStatusMsg.className =
+                "text-xs font-semibold text-rose-600";
+            }
+          });
+        });
+      }
+
+      async function loadCashierOrders() {
+        const pendingCountEl = document.getElementById("cashierPendingOrderCount");
+
+        try {
+          const res = await fetch("/api/admin/orders");
+          const data = await res.json();
+          if (!res.ok) {
+            const errMsg = formatApiError(data, "Failed to load orders.");
+            cashierOrderStatusMsg.textContent = errMsg;
+            cashierOrderStatusMsg.className =
+              "text-xs font-semibold text-rose-600";
+            cashierPendingOrdersWrap.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(errMsg)}</p>`;
+            cashierDeliveredOrdersWrap.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(errMsg)}</p>`;
+            return;
+          }
+
+          const allOrders = Array.isArray(data.orders) ? data.orders : [];
+          const pendingOrders = allOrders.filter(
+            (o) => String(o.order_status || "Pending") !== "Delivered",
+          );
+          const deliveredOrders = allOrders
+            .filter((o) => String(o.order_status || "") === "Delivered")
+            .slice(0, MAX_DELIVERED_ORDERS);
+
+          pendingCountEl.textContent = String(pendingOrders.length);
+
+          cashierPendingOrdersWrap.innerHTML = renderOrdersTable(
+            pendingOrders,
+            "No pending orders.",
+          );
+          cashierDeliveredOrdersWrap.innerHTML = renderOrdersTable(
+            deliveredOrders,
+            "No delivered orders yet.",
+          );
+          bindOrderActions();
+        } catch (err) {
+          console.error(err);
+          cashierPendingOrdersWrap.innerHTML = `<p class="text-sm text-rose-600">Failed to load pending orders.</p>`;
+          cashierDeliveredOrdersWrap.innerHTML = `<p class="text-sm text-rose-600">Failed to load delivered orders.</p>`;
+        }
+      }
+
+      document
+        .getElementById("refreshCashierOrdersBtn")
+        ?.addEventListener("click", loadCashierOrders);
+
+      updateAuthUI();
+      syncHeaderPfpFromAccount();
+      loadCashierOrders();
+    </script>
+  </body>
 </html>

@@ -27,12 +27,32 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"], # Replace ' * ' with actual domain when deploying
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-  
+
+def get_current_user(request: Request, db=Depends(get_db)) -> dict:
+    token = request.cookies.get(COOKIE_NAME)
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    user_id = verify_token(token)
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT user_id, user_type_id, user_name, email FROM users WHERE user_id = %s AND status = 1",
+            (user_id,),
+        )
+        user = cursor.fetchone()
+    finally:
+        cursor.close()
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Account inactive or not found")
+    return user
+
 # --- HTML Page Routes ---
 @app.get("/")
 def home(request: Request):
@@ -62,14 +82,6 @@ def login_page(request: Request):
 def signup_page(request: Request):
     return templates.TemplateResponse(request, "signup.html", {})
 
-@app.get("/admin_dashboard")
-def admin_dashboard(request: Request):
-    return templates.TemplateResponse(request, "admin.html", {})
-
-@app.get("/cashier_dashboard")
-def cashier_dashboard(request: Request):
-    return templates.TemplateResponse(request, "cashier.html", {})
-
 @app.get("/user_dashboard")
 def user_dashboard(request: Request):
     return templates.TemplateResponse(request, "home.html", {})
@@ -78,13 +90,30 @@ def user_dashboard(request: Request):
 def account_page(request: Request):
     return templates.TemplateResponse(request, "account.html", {})
 
-@app.get("/admin")
-def admin_page(request: Request):
-    return templates.TemplateResponse(request, "admin.html", {})
+def get_optional_user(request: Request, db=Depends(get_db)) -> dict | None:
+    try:
+        return get_current_user(request, db)
+    except HTTPException:
+        return None
 
+@app.get("/admin_dashboard")
+@app.get("/admin")
+def admin_dashboard(request: Request, current_user: dict | None = Depends(get_optional_user)):
+    if not current_user:
+        return RedirectResponse("/login", status_code=303)
+    if current_user["user_type_id"] != 2:
+        return RedirectResponse("/user_dashboard", status_code=303)
+    return templates.TemplateResponse(request, "admin.html", {"user": current_user})
+
+@app.get("/cashier_dashboard")
 @app.get("/cashier")
-def cashier_page(request: Request):
-    return templates.TemplateResponse(request, "cashier.html", {})
+def cashier_dashboard(request: Request, current_user: dict | None = Depends(get_optional_user)):
+    if not current_user:
+        return RedirectResponse("/login", status_code=303)
+    if current_user["user_type_id"] not in (2, 3):
+        return RedirectResponse("/user_dashboard", status_code=303)
+    return templates.TemplateResponse(request, "cashier.html", {"user": current_user})
+
 
 # --- API Endpoints ---
 @app.get("/api/books")
@@ -218,17 +247,16 @@ def signin(credentials: UserSignin, response: Response, db=Depends(get_db)):
             "email": user["email"],
         },
     }
-
+    
 @app.post("/api/logout")
 def logout(response: Response):
     response.delete_cookie(key=COOKIE_NAME, path="/")
     return {"message": "Logged out", "redirect": "/login"}
 
 @app.post("/api/checkout")
-def checkout(order: CheckoutRequest, db=Depends(get_db)):
+def checkout(order: CheckoutRequest, current_user: dict = Depends(get_current_user), db=Depends(get_db)):
     if not order.items:
         raise HTTPException(status_code=400, detail="Cart is empty")
-
     cursor = db.cursor(dictionary=True)
     try:
         db.start_transaction()
@@ -265,9 +293,8 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
             verified_items.append(
                 (book["product_id"], item.quantity, subtotal)
             )
-
         # Require a signed-in user_id and ensure it exists in users
-        resolved_user_id = order.user_id
+        resolved_user_id = current_user["user_id"]
         if not resolved_user_id:
             raise HTTPException(status_code=401, detail="Please sign in first.")
 
@@ -284,7 +311,7 @@ def checkout(order: CheckoutRequest, db=Depends(get_db)):
             INSERT INTO orders (user_id, order_date, order_status, total_price)
             VALUES (%s, NOW(), %s, %s)
             """,
-            (resolved_user_id, "Pending", round(total_amount)),
+            (resolved_user_id, "Pending", round(total_amount, 2)),
         )
         order_id = cursor.lastrowid
 

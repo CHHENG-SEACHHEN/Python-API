@@ -29,7 +29,7 @@ def create_access_token(data: dict) -> str:
 
 def verify_token(token: str) -> int:
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=ALGORITHM)
         user_id = payload.get("sub")
         if not user_id:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
@@ -38,13 +38,3 @@ def verify_token(token: str) -> int:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication")
-    
-class UserRole(IntEnum):
-    USER=1
-    ADMIN=2
-    CASHIER=3
-ROLE_REDIRECTS = {
-    UserRole.USER: "/user_dashboard",
-    UserRole.ADMIN: "/admin_dashboard",
-    UserRole.CASHIER: "/cashier_dashboard",
-}

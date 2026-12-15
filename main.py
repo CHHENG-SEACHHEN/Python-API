@@ -478,7 +478,8 @@ def checkout(order: CheckoutRequest, current_user: dict = Depends(get_current_us
         raise HTTPException(status_code=400, detail="Cart is empty")
     cursor = db.cursor(dictionary=True)
     try:
-        db.start_transaction()
+        if not getattr(db, "in_transaction", False):
+            db.start_transaction()
         total_amount = 0.0
         verified_items = []
 
@@ -1050,7 +1051,8 @@ def update_order_payment_status(
 ):
     cursor = db.cursor(dictionary=True)
     try:
-        db.start_transaction()
+        if not getattr(db, "in_transaction", False):
+            db.start_transaction()
 
         cursor.execute(
             "SELECT order_id FROM orders WHERE order_id = %s",

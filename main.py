@@ -82,26 +82,6 @@ def require_staff(current_user: dict = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail="Cashier or admin access required")
     return current_user
 
-def get_current_user(request: Request, db=Depends(get_db)) -> dict:
-    token = request.cookies.get(COOKIE_NAME)
-    if not token:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-
-    user_id = verify_token(token)
-    cursor = db.cursor(dictionary=True)
-    try:
-        cursor.execute(
-            "SELECT user_id, user_type_id, user_name, email FROM users WHERE user_id = %s AND status = 1",
-            (user_id,),
-        )
-        user = cursor.fetchone()
-    finally:
-        cursor.close()
-
-    if not user:
-        raise HTTPException(status_code=401, detail="Account inactive or not found")
-    return user
-
 # --- HTML Page Routes ---
 @app.get("/")
 def home(request: Request):

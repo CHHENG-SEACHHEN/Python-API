@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 import os
 
 from database import get_db
-from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate
+from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate
 from security import hash_password, verify_password, create_access_token, verify_token
 import mysql.connector
 

@@ -952,6 +952,7 @@ def get_book_by_id(
 @app.patch("/api/books/{product_id}")
 def update_book_by_id(
     product_id: int,
+    payload: BookUpdate,
     _admin: dict = Depends(require_admin),
     db=Depends(get_db),
 ):

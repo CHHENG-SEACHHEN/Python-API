@@ -2,7 +2,7 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 
 class UserSignup(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)

@@ -1014,7 +1014,7 @@
         addBookStatusMsg.className = "text-xs font-medium text-slate-600";
 
         try {
-          const res = await fetch("/api/books", {
+          const res = await fetch("/api/book", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),

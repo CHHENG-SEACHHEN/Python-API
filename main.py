@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 import os
 
 from database import get_db
-from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate
+from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate
 from security import hash_password, verify_password, create_access_token, verify_token
 import mysql.connector
 
@@ -703,18 +703,6 @@ def reply_to_support_message(
     finally:
         cursor.close()
 
-class BookCreate(BaseModel):
-    product_name: str = Field(..., min_length=1, max_length=100)
-    author: str = Field(..., min_length=1, max_length=150)
-    release_year: int | None = Field(default=None, ge=0, le=9999)
-    synopsis: str = Field(..., min_length=1)
-    price: Decimal = Field(..., ge=0)
-    cost_price: Decimal = Field(..., ge=0)
-    stock_quantity: int = Field(..., ge=0)
-    image_url: str = Field(..., min_length=1, max_length=2000)
-    status: int = Field(default=1, ge=0, le=1)
-    product_type_id: int = Field(..., ge=1)
-
 
 def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     if current_user.get("user_type_id") != 2:
@@ -722,7 +710,7 @@ def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     return current_user
 
 
-@app.post("/api/books", status_code=201)
+@app.post("/api/book", status_code=201)
 def create_book(
     book: BookCreate,
     _admin: dict = Depends(require_admin),

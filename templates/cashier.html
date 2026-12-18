@@ -184,12 +184,14 @@
       </div>
     </footer>
 
-    <script>
+<script>
       const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
       const accountMenuDropdowns = document.querySelectorAll(
         ".account-menu-dropdown",
       );
       const signOutBtns = document.querySelectorAll(".sign-out-btn");
+
+      let currentAuthUser = null;
 
       function closeAllAccountMenus() {
         accountMenuDropdowns.forEach((dropdown) => {
@@ -213,49 +215,96 @@
         });
       }
 
-      function updateAuthUI() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
-        const isSignedIn = Boolean(
-          rawUserId &&
-          rawUserId.trim() !== "" &&
-          rawUserId !== "null" &&
-          rawUserId !== "undefined",
-        );
-        const userTypeId =
-          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
-        const canSeeAdmin = userTypeId === "2";
-        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+      function clearLegacyAuthStorage() {
+        localStorage.removeItem("flamingo_user_id");
+        localStorage.removeItem("flamingo_user_type_id");
+        localStorage.removeItem("flamingo_user_name");
+        localStorage.removeItem("flamingo_user_email");
+      }
 
-        const loginLinks = document.querySelectorAll(".auth-login-link");
-        const signedInLinks = document.querySelectorAll(".auth-signed-in");
-        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
-        const cashierMenuItems =
-          document.querySelectorAll(".cashier-menu-item");
+      function applyHeaderPfp(pfpUrl) {
+        const imgs = document.querySelectorAll(".header-pfp-img");
+        const icons = document.querySelectorAll(".header-pfp-icon");
 
-        if (isSignedIn) {
-          loginLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
+        if (!pfpUrl) {
+          imgs.forEach((img) => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
           });
-          signedInLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-        } else {
-          closeAllAccountMenus();
-          loginLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
+          icons.forEach((icon) => icon.classList.remove("hidden"));
+          return;
         }
 
-        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
-        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+        imgs.forEach((img) => {
+          img.onerror = () => {
+            img.removeAttribute("src");
+            img.classList.add("hidden");
+            icons.forEach((icon) => icon.classList.remove("hidden"));
+          };
+          img.onload = () => {
+            img.classList.remove("hidden");
+            icons.forEach((icon) => icon.classList.add("hidden"));
+          };
+          img.src = pfpUrl;
+        });
+      }
+
+      function renderAuthUI(user) {
+        const isSignedIn = Boolean(user && user.user_id);
+        const roleId = isSignedIn ? Number(user.user_type_id) : 0;
+        const canSeeAdmin = roleId === 2;
+        const canSeeCashier = roleId === 2 || roleId === 3;
+
+        document.querySelectorAll(".auth-login-link").forEach((el) => {
+          el.classList.toggle("hidden", isSignedIn);
+          el.style.display = isSignedIn ? "none" : "";
+        });
+
+        document.querySelectorAll(".auth-signed-in").forEach((el) => {
+          el.classList.toggle("hidden", !isSignedIn);
+          el.style.display = isSignedIn ? "" : "none";
+        });
+
+        if (!isSignedIn) {
+          closeAllAccountMenus();
+          applyHeaderPfp("");
+        }
+
+        setMenuItemVisibility(
+          document.querySelectorAll(".admin-menu-item"),
+          canSeeAdmin,
+        );
+        setMenuItemVisibility(
+          document.querySelectorAll(".cashier-menu-item"),
+          canSeeCashier,
+        );
+      }
+
+      async function syncAuthAndHeader() {
+        clearLegacyAuthStorage();
+        try {
+          const res = await fetch("/api/account", { cache: "no-store" });
+          if (!res.ok) {
+            currentAuthUser = null;
+            renderAuthUI(null);
+            return null;
+          }
+          const data = await res.json();
+          const user = data.user || null;
+          currentAuthUser = user;
+          renderAuthUI(user);
+
+          if (user?.has_profile_picture) {
+            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
+          } else {
+            applyHeaderPfp("");
+          }
+          return data;
+        } catch {
+          currentAuthUser = null;
+          renderAuthUI(null);
+          return null;
+        }
       }
 
       accountMenuBtns.forEach((btn) => {
@@ -295,76 +344,23 @@
           try {
             await fetch("/api/logout", { method: "POST" });
           } catch {}
-          localStorage.removeItem("flamingo_user_id");
-          localStorage.removeItem("flamingo_user_type_id");
-          localStorage.removeItem("flamingo_user_email");
-          applyHeaderPfp("");
-          updateAuthUI();
+          clearLegacyAuthStorage();
+          currentAuthUser = null;
+          renderAuthUI(null);
           window.location.href = "/login";
         });
       });
 
-      function applyHeaderPfp(pfpUrl) {
-        const imgs = document.querySelectorAll(".header-pfp-img");
-        const icons = document.querySelectorAll(".header-pfp-icon");
-
-        if (!pfpUrl) {
-          imgs.forEach((img) => {
-            img.removeAttribute("src");
-            img.classList.add("hidden");
-          });
-          icons.forEach((icon) => icon.classList.remove("hidden"));
-          return;
-        }
-
-        imgs.forEach((img) => {
-          img.onerror = () => {
-            img.removeAttribute("src");
-            img.classList.add("hidden");
-            icons.forEach((icon) => icon.classList.remove("hidden"));
-          };
-          img.onload = () => {
-            img.classList.remove("hidden");
-            icons.forEach((icon) => icon.classList.add("hidden"));
-          };
-          img.src = pfpUrl;
-        });
-      }
-
-      async function syncHeaderPfpFromAccount() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        if (
-          !rawUserId ||
-          rawUserId.trim() === "" ||
-          rawUserId === "null" ||
-          rawUserId === "undefined"
-        ) {
-          applyHeaderPfp("");
-          return;
-        }
-
-        try {
-          const res = await fetch("/api/account");
-          if (!res.ok) {
-            applyHeaderPfp("");
-            return;
-          }
-          const data = await res.json();
-          const user = data.user;
-          if (user && user.has_profile_picture) {
-            applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
-          } else {
-            applyHeaderPfp("");
-          }
-        } catch {
-          applyHeaderPfp("");
-        }
-      }
-
       const MAX_DELIVERED_ORDERS = 20;
-      const cashierPendingOrdersWrap = document.getElementById("cashierPendingOrdersWrap");
-      const cashierDeliveredOrdersWrap = document.getElementById("cashierDeliveredOrdersWrap");
-      const cashierOrderStatusMsg = document.getElementById("cashierOrderStatusMsg");
+      const cashierPendingOrdersWrap = document.getElementById(
+        "cashierPendingOrdersWrap",
+      );
+      const cashierDeliveredOrdersWrap = document.getElementById(
+        "cashierDeliveredOrdersWrap",
+      );
+      const cashierOrderStatusMsg = document.getElementById(
+        "cashierOrderStatusMsg",
+      );
 
       function escapeHtml(value) {
         return String(value ?? "")
@@ -401,6 +397,18 @@
         return data.message || fallback;
       }
 
+      function handleAuthFailure(res, fallbackMsg) {
+        if (res.status === 401 || res.status === 403) {
+          clearLegacyAuthStorage();
+          currentAuthUser = null;
+          renderAuthUI(null);
+          return res.status === 401
+            ? "Session expired. Please sign in again."
+            : "Cashier or admin access required.";
+        }
+        return fallbackMsg;
+      }
+
       function renderOrdersTable(orders, emptyText) {
         if (!orders.length) {
           return `<p class="text-sm text-slate-500">${escapeHtml(emptyText)}</p>`;
@@ -426,7 +434,8 @@
                   const currentStatus =
                     o.order_status === "Delivered" ? "Delivered" : "Pending";
                   const rawPayment = o.payment_status ?? o.paymentstatus;
-                  const paymentStatus = rawPayment === "Paid" ? "Paid" : "Pending";
+                  const paymentStatus =
+                    rawPayment === "Paid" ? "Paid" : "Pending";
                   const itemsText =
                     Array.isArray(o.items) && o.items.length
                       ? o.items
@@ -511,9 +520,9 @@
               );
               const patchData = await patchRes.json();
               if (!patchRes.ok) {
-                cashierOrderStatusMsg.textContent = formatApiError(
-                  patchData,
-                  "Failed to update payment status.",
+                cashierOrderStatusMsg.textContent = handleAuthFailure(
+                  patchRes,
+                  formatApiError(patchData, "Failed to update payment status."),
                 );
                 cashierOrderStatusMsg.className =
                   "text-xs font-semibold text-rose-600";
@@ -565,9 +574,9 @@
               const patchData = await patchRes.json();
               if (!patchRes.ok) {
                 select.value = prevStatus;
-                cashierOrderStatusMsg.textContent = formatApiError(
-                  patchData,
-                  "Failed to update order status.",
+                cashierOrderStatusMsg.textContent = handleAuthFailure(
+                  patchRes,
+                  formatApiError(patchData, "Failed to update order status."),
                 );
                 cashierOrderStatusMsg.className =
                   "text-xs font-semibold text-rose-600";
@@ -591,13 +600,18 @@
       }
 
       async function loadCashierOrders() {
-        const pendingCountEl = document.getElementById("cashierPendingOrderCount");
+        const pendingCountEl = document.getElementById(
+          "cashierPendingOrderCount",
+        );
 
         try {
-          const res = await fetch("/api/admin/orders");
+          const res = await fetch("/api/admin/orders", { cache: "no-store" });
           const data = await res.json();
           if (!res.ok) {
-            const errMsg = formatApiError(data, "Failed to load orders.");
+            const errMsg = handleAuthFailure(
+              res,
+              formatApiError(data, "Failed to load orders."),
+            );
             cashierOrderStatusMsg.textContent = errMsg;
             cashierOrderStatusMsg.className =
               "text-xs font-semibold text-rose-600";
@@ -636,9 +650,10 @@
         .getElementById("refreshCashierOrdersBtn")
         ?.addEventListener("click", loadCashierOrders);
 
-      updateAuthUI();
-      syncHeaderPfpFromAccount();
-      loadCashierOrders();
+      document.addEventListener("DOMContentLoaded", async () => {
+        await syncAuthAndHeader();
+        await loadCashierOrders();
+      });
     </script>
   </body>
 </html>

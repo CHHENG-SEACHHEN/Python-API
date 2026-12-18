@@ -455,7 +455,7 @@
       </div>
     </footer>
 
-    <script>
+<script>
       const menuToggle = document.getElementById("menuToggle");
       const dropdownMenu = document.getElementById("dropdownMenu");
 
@@ -481,6 +481,8 @@
       );
       const signOutBtns = document.querySelectorAll(".sign-out-btn");
 
+      let currentAuthUser = null;
+
       function closeAllAccountMenus() {
         accountMenuDropdowns.forEach((dropdown) => {
           dropdown.classList.add("hidden");
@@ -501,51 +503,6 @@
             el.style.display = "none";
           }
         });
-      }
-
-      function updateAuthUI() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
-        const isSignedIn = Boolean(
-          rawUserId &&
-          rawUserId.trim() !== "" &&
-          rawUserId !== "null" &&
-          rawUserId !== "undefined",
-        );
-        const userTypeId =
-          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
-        const canSeeAdmin = userTypeId === "2";
-        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
-
-        const loginLinks = document.querySelectorAll(".auth-login-link");
-        const signedInLinks = document.querySelectorAll(".auth-signed-in");
-        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
-        const cashierMenuItems =
-          document.querySelectorAll(".cashier-menu-item");
-
-        if (isSignedIn) {
-          loginLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-        } else {
-          closeAllAccountMenus();
-          loginLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
-        }
-
-        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
-        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
       }
 
       accountMenuBtns.forEach((btn) => {
@@ -582,11 +539,14 @@
 
       signOutBtns.forEach((btn) => {
         btn.addEventListener("click", async () => {
-          localStorage.removeItem("flamingo_user_id");
-          localStorage.removeItem("flamingo_user_type_id");
-          localStorage.removeItem("flamingo_user_email");
-          updateAuthUI();
+          try {
+            await fetch("/api/logout", { method: "POST" });
+          } catch {}
+          clearLegacyAuthStorage();
+          currentAuthUser = null;
+          renderAuthUI(null);
           syncSupportFormAuth();
+          window.location.href = "/login";
         });
       });
 
@@ -594,17 +554,15 @@
       const supportMessage = document.getElementById("supportMessage");
       const charCount = document.getElementById("charCount");
       const submitSupport = document.getElementById("submitSupport");
-      const supportFormWrapper = document.getElementById("supportFormWrapper");
       const supportFeedback = document.getElementById("supportFeedback");
 
-      function isUserSignedIn() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        return Boolean(
-          rawUserId &&
-          rawUserId.trim() !== "" &&
-          rawUserId !== "null" &&
-          rawUserId !== "undefined",
-        );
+      function syncSupportFormAuth() {
+        const isSignedIn = Boolean(currentAuthUser && currentAuthUser.user_id);
+        submitSupport.disabled = false;
+
+        if (isSignedIn && currentAuthUser.email && !supportEmail.value.trim()) {
+          supportEmail.value = currentAuthUser.email;
+        }
       }
 
       supportMessage.addEventListener("input", () => {
@@ -612,7 +570,7 @@
       });
 
       submitSupport.addEventListener("click", async () => {
-        if (!isUserSignedIn()) {
+        if (!currentAuthUser || !currentAuthUser.user_id) {
           openAuthPopup("Please sign in first to send us a message.");
           return;
         }
@@ -643,9 +601,9 @@
 
           const data = await res.json();
           if (res.status === 401) {
-            localStorage.removeItem("flamingo_user_id");
-            localStorage.removeItem("flamingo_user_type_id");
-            updateAuthUI();
+            clearLegacyAuthStorage();
+            currentAuthUser = null;
+            renderAuthUI(null);
             syncSupportFormAuth();
             openAuthPopup("Your session expired. Please sign in again.");
             return;
@@ -732,41 +690,75 @@
         });
       }
 
-      async function syncHeaderPfpFromAccount() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        if (
-          !rawUserId ||
-          rawUserId.trim() === "" ||
-          rawUserId === "null" ||
-          rawUserId === "undefined"
-        ) {
+      function clearLegacyAuthStorage() {
+        localStorage.removeItem("flamingo_user_id");
+        localStorage.removeItem("flamingo_user_type_id");
+        localStorage.removeItem("flamingo_user_name");
+        localStorage.removeItem("flamingo_user_email");
+      }
+
+      function renderAuthUI(user) {
+        const isSignedIn = Boolean(user && user.user_id);
+        const roleId = isSignedIn ? Number(user.user_type_id) : 0;
+        const canSeeAdmin = roleId === 2;
+        const canSeeCashier = roleId === 2 || roleId === 3;
+
+        document.querySelectorAll(".auth-login-link").forEach((el) => {
+          el.classList.toggle("hidden", isSignedIn);
+          el.style.display = isSignedIn ? "none" : "";
+        });
+
+        document.querySelectorAll(".auth-signed-in").forEach((el) => {
+          el.classList.toggle("hidden", !isSignedIn);
+          el.style.display = isSignedIn ? "" : "none";
+        });
+
+        if (!isSignedIn) {
+          closeAllAccountMenus();
           applyHeaderPfp("");
-          return;
         }
 
+        setMenuItemVisibility(
+          document.querySelectorAll(".admin-menu-item"),
+          canSeeAdmin,
+        );
+        setMenuItemVisibility(
+          document.querySelectorAll(".cashier-menu-item"),
+          canSeeCashier,
+        );
+      }
+
+      async function syncAuthAndHeader() {
+        clearLegacyAuthStorage();
         try {
-          const res = await fetch("/api/account");
+          const res = await fetch("/api/account", { cache: "no-store" });
           if (!res.ok) {
-            applyHeaderPfp("");
-            return;
+            currentAuthUser = null;
+            renderAuthUI(null);
+            return null;
           }
           const data = await res.json();
-          const user = data.user;
-          if (user && user.has_profile_picture) {
+          const user = data.user || null;
+          currentAuthUser = user;
+          renderAuthUI(user);
+
+          if (user?.has_profile_picture) {
             applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
           } else {
             applyHeaderPfp("");
           }
+          return data;
         } catch {
-          applyHeaderPfp("");
+          currentAuthUser = null;
+          renderAuthUI(null);
+          return null;
         }
       }
 
-      updateAuthUI();
-      syncHeaderPfpFromAccount();
-      syncSupportFormAuth();
-
-      // Call syncSupportFormAuth() right after updateAuthUI() on page load and on signOut
+      document.addEventListener("DOMContentLoaded", async () => {
+        await syncAuthAndHeader();
+        syncSupportFormAuth();
+      });
     </script>
   </body>
 </html>

@@ -305,9 +305,10 @@
       </div>
     </footer>
 
-    <script>
+<script>
       const MAX_PFP_BYTES = 16 * 1024 * 1024;
       const MAX_ORDER_HISTORY = 10;
+      const CLOSED_TICKETS_STORAGE_KEY = "flamingo_closed_support_tickets";
 
       function escapeHtml(value) {
         return String(value ?? "")
@@ -418,49 +419,42 @@
         applyHeaderPfp(pfpUrl);
       }
 
-      function updateAuthUI() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
-        const isSignedIn = Boolean(
-          rawUserId &&
-          rawUserId.trim() !== "" &&
-          rawUserId !== "null" &&
-          rawUserId !== "undefined",
-        );
-        const userTypeId =
-          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
-        const canSeeAdmin = userTypeId === "2";
-        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
+      function clearLegacyAuthStorage() {
+        localStorage.removeItem("flamingo_user_id");
+        localStorage.removeItem("flamingo_user_type_id");
+        localStorage.removeItem("flamingo_user_name");
+        localStorage.removeItem("flamingo_user_email");
+      }
 
-        const loginLinks = document.querySelectorAll(".auth-login-link");
-        const signedInLinks = document.querySelectorAll(".auth-signed-in");
-        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
-        const cashierMenuItems =
-          document.querySelectorAll(".cashier-menu-item");
+      function renderAuthUI(user) {
+        const isSignedIn = Boolean(user && user.user_id);
+        const roleId = isSignedIn ? Number(user.user_type_id) : 0;
+        const canSeeAdmin = roleId === 2;
+        const canSeeCashier = roleId === 2 || roleId === 3;
 
-        if (isSignedIn) {
-          loginLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-        } else {
+        document.querySelectorAll(".auth-login-link").forEach((el) => {
+          el.classList.toggle("hidden", isSignedIn);
+          el.style.display = isSignedIn ? "none" : "";
+        });
+
+        document.querySelectorAll(".auth-signed-in").forEach((el) => {
+          el.classList.toggle("hidden", !isSignedIn);
+          el.style.display = isSignedIn ? "" : "none";
+        });
+
+        if (!isSignedIn) {
           closeAllAccountMenus();
-          loginLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
+          applyHeaderPfp("");
         }
 
-        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
-        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
+        setMenuItemVisibility(
+          document.querySelectorAll(".admin-menu-item"),
+          canSeeAdmin,
+        );
+        setMenuItemVisibility(
+          document.querySelectorAll(".cashier-menu-item"),
+          canSeeCashier,
+        );
       }
 
       accountMenuBtns.forEach((btn) => {
@@ -496,16 +490,11 @@
           try {
             await fetch("/api/logout", { method: "POST" });
           } catch {}
-          localStorage.removeItem("flamingo_user_id");
-          localStorage.removeItem("flamingo_user_type_id");
-          localStorage.removeItem("flamingo_user_name");
-          localStorage.removeItem("flamingo_user_email");
-          updateAuthUI();
+          clearLegacyAuthStorage();
+          renderAuthUI(null);
           window.location.href = "/login";
         });
       });
-
-      updateAuthUI();
 
       function renderOrders(orders) {
         const statusList = document.getElementById("orderStatusList");
@@ -590,8 +579,6 @@
           });
         });
       }
-
-      const CLOSED_TICKETS_STORAGE_KEY = "flamingo_closed_support_tickets";
 
       function getClosedTicketIds() {
         try {
@@ -738,25 +725,30 @@
         const notSignedInCard = document.getElementById("notSignedInCard");
         const accountDashboard = document.getElementById("accountDashboard");
 
+        clearLegacyAuthStorage();
+
         try {
-          const res = await fetch("/api/account");
+          const res = await fetch("/api/account", { cache: "no-store" });
           if (res.status === 401) {
+            renderAuthUI(null);
             notSignedInCard.classList.remove("hidden");
             accountDashboard.classList.add("hidden");
             return;
           }
 
           const data = await res.json();
-          if (!res.ok) {
+          if (!res.ok || !data.user) {
+            renderAuthUI(null);
             notSignedInCard.classList.remove("hidden");
             accountDashboard.classList.add("hidden");
             return;
           }
 
+          const user = data.user;
+          renderAuthUI(user);
           notSignedInCard.classList.add("hidden");
           accountDashboard.classList.remove("hidden");
 
-          const user = data.user;
           document.getElementById("acctUsername").textContent =
             user.user_name || "—";
           document.getElementById("acctMaskedEmail").textContent = maskEmail(
@@ -778,6 +770,9 @@
           renderSupportReplies(data.support_replies || []);
         } catch (err) {
           console.error("Failed to load account:", err);
+          renderAuthUI(null);
+          notSignedInCard.classList.remove("hidden");
+          accountDashboard.classList.add("hidden");
         }
       }
 
@@ -838,7 +833,9 @@
         }
       });
 
-      loadAccountPage();
+      document.addEventListener("DOMContentLoaded", () => {
+        loadAccountPage();
+      });
     </script>
   </body>
 </html>

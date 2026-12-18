@@ -911,51 +911,6 @@
         });
       }
 
-      function updateAuthUI() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        const rawUserTypeId = localStorage.getItem("flamingo_user_type_id");
-        const isSignedIn = Boolean(
-          rawUserId &&
-          rawUserId.trim() !== "" &&
-          rawUserId !== "null" &&
-          rawUserId !== "undefined",
-        );
-        const userTypeId =
-          isSignedIn && rawUserTypeId ? rawUserTypeId.trim() : "";
-        const canSeeAdmin = userTypeId === "2";
-        const canSeeCashier = userTypeId === "2" || userTypeId === "3";
-
-        const loginLinks = document.querySelectorAll(".auth-login-link");
-        const signedInLinks = document.querySelectorAll(".auth-signed-in");
-        const adminMenuItems = document.querySelectorAll(".admin-menu-item");
-        const cashierMenuItems =
-          document.querySelectorAll(".cashier-menu-item");
-
-        if (isSignedIn) {
-          loginLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-        } else {
-          closeAllAccountMenus();
-          loginLinks.forEach((el) => {
-            el.classList.remove("hidden");
-            el.style.display = "";
-          });
-          signedInLinks.forEach((el) => {
-            el.classList.add("hidden");
-            el.style.display = "none";
-          });
-        }
-
-        setMenuItemVisibility(adminMenuItems, canSeeAdmin);
-        setMenuItemVisibility(cashierMenuItems, canSeeCashier);
-      }
-
       accountMenuBtns.forEach((btn) => {
         btn.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -1029,38 +984,69 @@
         });
       }
 
-      async function syncHeaderPfpFromAccount() {
-        const rawUserId = localStorage.getItem("flamingo_user_id");
-        if (
-          !rawUserId ||
-          rawUserId.trim() === "" ||
-          rawUserId === "null" ||
-          rawUserId === "undefined"
-        ) {
+      function clearLegacyAuthStorage() {
+        localStorage.removeItem("flamingo_user_id");
+        localStorage.removeItem("flamingo_user_type_id");
+        localStorage.removeItem("flamingo_user_name");
+        localStorage.removeItem("flamingo_user_email");
+      }
+
+      function renderAuthUI(user) {
+        const isSignedIn = Boolean(user && user.user_id);
+        const roleId = isSignedIn ? Number(user.user_type_id) : 0;
+        const canSeeAdmin = roleId === 2;
+        const canSeeCashier = roleId === 2 || roleId === 3;
+
+        document.querySelectorAll(".auth-login-link").forEach((el) => {
+          el.classList.toggle("hidden", isSignedIn);
+          el.style.display = isSignedIn ? "none" : "";
+        });
+
+        document.querySelectorAll(".auth-signed-in").forEach((el) => {
+          el.classList.toggle("hidden", !isSignedIn);
+          el.style.display = isSignedIn ? "" : "none";
+        });
+
+        if (!isSignedIn) {
+          closeAllAccountMenus();
           applyHeaderPfp("");
-          return;
         }
 
+        setMenuItemVisibility(
+          document.querySelectorAll(".admin-menu-item"),
+          canSeeAdmin,
+        );
+        setMenuItemVisibility(
+          document.querySelectorAll(".cashier-menu-item"),
+          canSeeCashier,
+        );
+      }
+
+      async function syncAuthAndHeader() {
+        clearLegacyAuthStorage();
         try {
-          const res = await fetch("/api/account");
+          const res = await fetch("/api/account", { cache: "no-store" });
           if (!res.ok) {
-            applyHeaderPfp("");
-            return;
+            renderAuthUI(null);
+            return null;
           }
           const data = await res.json();
-          const user = data.user;
-          if (user && user.has_profile_picture) {
+          const user = data.user || null;
+          renderAuthUI(user);
+
+          if (user?.has_profile_picture) {
             applyHeaderPfp(`/api/account/pfp/${user.user_id}?t=${Date.now()}`);
           } else {
             applyHeaderPfp("");
           }
+          return data;
         } catch {
-          applyHeaderPfp("");
+          renderAuthUI(null);
+          return null;
         }
       }
 
-      updateAuthUI();
-      syncHeaderPfpFromAccount();
+      syncAuthAndHeader()
     </script>
   </body>
 </html>

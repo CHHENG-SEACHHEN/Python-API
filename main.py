@@ -71,7 +71,6 @@ def get_current_user(request: Request, db=Depends(get_db)) -> dict:
         raise HTTPException(status_code=401, detail="Account inactive or not found")
     return user
 
-
 def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     if current_user.get("user_type_id") != 2:
         raise HTTPException(status_code=403, detail="Admin access required")
@@ -446,6 +445,10 @@ def get_profile_picture(user_id: int, db=Depends(get_db)):
         media_type=media_type,
         headers={"Cache-Control": "no-store, max-age=0"},
     )
+
+@app.get("/api/me")
+def get_me(current_user: dict = Depends(get_current_user)):
+    return {"user": current_user}
     
 @app.post("/api/logout")
 def logout(response: Response):
@@ -702,12 +705,6 @@ def reply_to_support_message(
         raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
     finally:
         cursor.close()
-
-
-def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
-    if current_user.get("user_type_id") != 2:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
 
 
 @app.post("/api/book", status_code=201)

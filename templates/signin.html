@@ -855,24 +855,6 @@
           const data = await response.json();
 
           if (response.ok) {
-            if (data.user && data.user.user_id) {
-              localStorage.setItem(
-                "flamingo_user_id",
-                String(data.user.user_id),
-              );
-              localStorage.setItem(
-                "flamingo_user_type_id",
-                String(data.user.user_type_id ?? 1),
-              );
-              localStorage.setItem(
-                "flamingo_user_name",
-                data.user.user_name || "",
-              );
-              localStorage.setItem(
-                "flamingo_user_email",
-                data.user.email || "",
-              );
-            }
             alert(data.message);
             if (data.redirect) {
               window.location.href = data.redirect;

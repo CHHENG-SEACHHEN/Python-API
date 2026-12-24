@@ -11,15 +11,13 @@ from fastapi.responses import RedirectResponse
 from fastapi import File, UploadFile
 from pydantic import BaseModel, Field
 import os
-
+ 
 from database import get_db
 from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate
-from security import hash_password, verify_password, create_access_token, verify_token
+from security import hash_password, verify_password, create_access_token, verify_token, COOKIE_NAME, COOKIE_SECURE
 import mysql.connector
 
 BASE_DIR = Path(__file__).resolve().parent
-COOKIE_NAME = "access_token"
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 MAX_PFP_SIZE = 16 * 1024 * 1024
 
 app = FastAPI(title="Mini Book Shop API") 

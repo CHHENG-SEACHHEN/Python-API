@@ -626,6 +626,158 @@
         </section>
       </div>
 
+      <section
+        class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm mt-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-pink-600">
+              <i class="fa-solid fa-tags mr-2"></i>Create Sale Event &amp;
+              Assign Books
+            </h2>
+            <p class="text-xs text-slate-500">
+              Pick the event name, start/end dates, then stage one or more books
+              with a discount before saving.
+            </p>
+          </div>
+        </div>
+
+        <form id="createEventForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                for="event_sale_type"
+                class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+              >
+                Event Name / Sale Type *
+              </label>
+              <input
+                id="event_sale_type"
+                type="text"
+                required
+                placeholder="e.g., Christmas Sale"
+                class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+              />
+            </div>
+
+            <div>
+              <label
+                for="event_start_date"
+                class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+              >
+                Start Date (Event Begins) *
+              </label>
+              <input
+                id="event_start_date"
+                type="date"
+                required
+                class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+              />
+            </div>
+
+            <div>
+              <label
+                for="event_end_date"
+                class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+              >
+                End Date (Event Expires) *
+              </label>
+              <input
+                id="event_end_date"
+                type="date"
+                required
+                class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+            <div class="sm:col-span-7">
+              <label
+                for="eventBookSelect"
+                class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+              >
+                Select Book to Discount
+              </label>
+              <select
+                id="eventBookSelect"
+                class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+              >
+                <option value="">Loading books...</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label
+                for="eventDiscountSelect"
+                class="block text-xs font-semibold uppercase text-slate-600 mb-1"
+              >
+                Discount %
+              </label>
+              <select
+                id="eventDiscountSelect"
+                class="w-full border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3 py-2 text-sm bg-pink-50/30"
+              >
+                <option value="10" data-mult="0.90">10% off</option>
+                <option value="15" data-mult="0.85">15% off</option>
+                <option value="20" data-mult="0.80">20% off</option>
+                <option value="25" data-mult="0.75">25% off</option>
+                <option value="30" data-mult="0.70">30% off</option>
+                <option value="50" data-mult="0.50">50% off</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button
+                type="button"
+                id="addEventBookBtn"
+                class="w-full bg-pink-100 hover:bg-pink-200 text-pink-700 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer transition-colors"
+              >
+                Add Book
+              </button>
+            </div>
+          </div>
+
+          <p id="eventBookPreview" class="text-xs text-slate-500 min-h-4"></p>
+
+          <div class="border border-pink-100 rounded-xl p-3 bg-pink-50/20">
+            <p class="text-xs font-semibold uppercase text-slate-500 mb-2">
+              Staged Books for This Event
+            </p>
+            <ul id="eventStagedBooks" class="text-sm space-y-1.5">
+              <li class="text-xs text-slate-400">No books staged yet.</li>
+            </ul>
+          </div>
+
+          <button
+            type="submit"
+            class="bg-pink-600 hover:bg-pink-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer transition-colors"
+          >
+            Create Event
+          </button>
+
+          <p
+            id="eventStatusMsg"
+            class="text-xs font-semibold text-slate-600 min-h-4"
+          ></p>
+        </form>
+      </section>
+
+
+      <section class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm mt-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-pink-600"><i class="fa-solid fa-calendar-check mr-2"></i>Manage Existing Sale Events</h2>
+            <p class="text-xs text-slate-500">Edit event details, change book discounts, add books, or remove books. Changes are saved to MySQL.</p>
+          </div>
+          <button type="button" id="refreshSaleEventsBtn" class="border border-pink-200 hover:bg-pink-50 text-pink-700 px-4 py-2 rounded-xl text-sm font-semibold">Refresh Events</button>
+        </div>
+        <div id="existingSaleEvents" class="space-y-4">
+          <p class="text-sm text-slate-500">Loading existing sale events...</p>
+        </div>
+        <p id="manageEventsStatus" class="text-xs font-semibold text-slate-600 mt-3 min-h-4"></p>
+      </section>
+
       <!-- FULL-WIDTH BOTTOM: Customer Support Messages & Replies -->
       <section
         class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
@@ -658,6 +810,41 @@
           <p class="text-sm text-slate-500">Loading support messages...</p>
         </div>
       </section>
+
+      <!-- Admin User Password Lookup & Reset -->
+      <section
+        class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-pink-600">
+              <i class="fa-solid fa-user-lock mr-2"></i>User Password Reset
+            </h2>
+            <p class="text-xs text-slate-500">
+              Search users by ID, username, or email and set a new password (min 6 characters).
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input
+            id="adminUserSearch"
+            type="text"
+            placeholder="Search by ID, username, or email..."
+            class="flex-1 border border-pink-200 focus:border-pink-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm bg-pink-50/30"
+          />
+          <button
+            id="adminUserSearchBtn"
+            type="button"
+            class="bg-pink-600 hover:bg-pink-700 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors"
+          >
+            <i class="fa-solid fa-magnifying-glass mr-1"></i>Search Users
+          </button>
+        </div>
+
+        <div id="adminUserResults" class="space-y-2"></div>
+        <p id="adminResetMsg" class="text-xs font-semibold mt-3 min-h-4"></p>
+      </section>
     </main>
 
     <footer class="bg-pink-400 h-[90px] flex items-center justify-center">
@@ -666,7 +853,7 @@
       </div>
     </footer>
 
-<script>
+    <script>
       const accountMenuBtns = document.querySelectorAll(".account-menu-btn");
       const accountMenuDropdowns = document.querySelectorAll(
         ".account-menu-dropdown",
@@ -883,10 +1070,15 @@
         return fallbackMsg;
       }
 
-      // --- Inventory Overview (Sortable) ---
+      // --- Inventory Overview (Sortable) + Active Sale Lock ---
       let allBooksCache = [];
+      let activeSaleBookMap = new Map(); // product_id -> sale_book object
       let bookSortKey = "product_id";
       let bookSortAsc = true;
+
+      function isBookAlreadyDiscounted(productId) {
+        return activeSaleBookMap.has(Number(productId));
+      }
 
       function getSortedBooks() {
         const copy = [...allBooksCache];
@@ -951,17 +1143,25 @@
             </thead>
             <tbody class="divide-y divide-pink-100">
               ${rows
-                .map(
-                  (b) => `
+                .map((b) => {
+                  const saleInfo = activeSaleBookMap.get(Number(b.product_id));
+                  return `
                 <tr>
                   <td class="py-2 pr-3 font-mono text-xs">${escapeHtml(b.product_id)}</td>
-                  <td class="py-2 pr-3 font-semibold text-slate-800">${escapeHtml(b.product_name)}</td>
+                  <td class="py-2 pr-3 font-semibold text-slate-800">
+                    ${escapeHtml(b.product_name)}
+                    ${
+                      saleInfo
+                        ? `<span class="ml-1.5 inline-block text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">On Sale (-${escapeHtml(saleInfo.discount_percent)}%)</span>`
+                        : ""
+                    }
+                  </td>
                   <td class="py-2 pr-3 text-slate-600">${escapeHtml(b.author || "—")}</td>
                   <td class="py-2 pr-3 font-semibold">$${Number(b.price ?? 0).toFixed(2)}</td>
                   <td class="py-2 pr-3">${escapeHtml(b.stock_quantity ?? 0)}</td>
                 </tr>
-              `,
-                )
+              `;
+                })
                 .join("")}
             </tbody>
           </table>
@@ -981,17 +1181,54 @@
         });
       }
 
+      async function loadActiveSaleBooksMap() {
+        try {
+          const res = await fetch("/api/sales", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = Array.isArray(data.sale_books) ? data.sale_books : [];
+          const nextMap = new Map();
+          for (const item of list) {
+            nextMap.set(Number(item.product_id), item);
+          }
+          activeSaleBookMap = nextMap;
+        } catch (err) {
+          console.error("Failed to load active sale books:", err);
+        }
+      }
+
       async function loadAdminBooks() {
         const wrap = document.getElementById("adminBooksTableWrap");
         try {
-          const res = await fetch("/api/books", { cache: "no-store" });
-          const data = await res.json();
-          if (!res.ok) {
+          const [booksRes] = await Promise.all([
+            fetch("/api/books", { cache: "no-store" }),
+            loadActiveSaleBooksMap(),
+          ]);
+          const data = await booksRes.json();
+          if (!booksRes.ok) {
             wrap.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(formatApiError(data, "Failed to load books."))}</p>`;
             return;
           }
           allBooksCache = Array.isArray(data.books) ? data.books : [];
+
+          // Remove any staged books that are already discounted in an active event
+          let removedCount = 0;
+          for (const id of [...stagedEventBooks.keys()]) {
+            if (isBookAlreadyDiscounted(id)) {
+              stagedEventBooks.delete(id);
+              removedCount += 1;
+            }
+          }
+          if (removedCount > 0) {
+            renderStagedEventBooks();
+            setEventStatus(
+              `Removed ${removedCount} staged book(s) that are already in an active sale event.`,
+              "text-amber-600",
+            );
+          }
+
           renderAdminBooksTable();
+          populateEventBookSelect();
         } catch (err) {
           console.error(err);
           wrap.innerHTML = `<p class="text-sm text-rose-600">Failed to load books.</p>`;
@@ -1390,6 +1627,520 @@
         }
       }
 
+      // --- Admin Password Reset ---
+      document
+        .getElementById("adminUserSearchBtn")
+        ?.addEventListener("click", async () => {
+          const q = document.getElementById("adminUserSearch").value.trim();
+          const resultsEl = document.getElementById("adminUserResults");
+          const msgEl = document.getElementById("adminResetMsg");
+          msgEl.textContent = "";
+          if (!q) return;
+
+          const res = await fetch(
+            `/api/admin/users/lookup?q=${encodeURIComponent(q)}`,
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            resultsEl.innerHTML = `<p style="color:#991b1b;">${escapeHtml(data.detail || "Lookup failed")}</p>`;
+            return;
+          }
+
+          if (!data.users.length) {
+            resultsEl.innerHTML = `<p>No matching users found.</p>`;
+            return;
+          }
+
+          resultsEl.innerHTML = data.users
+            .map(
+              (u) => `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; padding:0.65rem; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:0.5rem;">
+        <div style="flex:1; min-width:180px;">
+          <strong>#${escapeHtml(u.user_id)} ${escapeHtml(u.user_name)}</strong> (${escapeHtml(u.email)})
+        </div>
+        <input type="password" id="newPw-${escapeHtml(u.user_id)}" placeholder="New password (min 6)" minlength="6" style="padding:0.4rem;" />
+        <button type="button" onclick="adminResetUserPw(${Number(u.user_id)})">Update Password</button>
+      </div>
+    `,
+            )
+            .join("");
+        });
+
+      async function adminResetUserPw(userId) {
+        const input = document.getElementById(`newPw-${userId}`);
+        const msgEl = document.getElementById("adminResetMsg");
+        const newPassword = input?.value || "";
+        if (!newPassword || newPassword.length < 6) {
+          msgEl.style.color = "#991b1b";
+          msgEl.textContent = "Password must be at least 6 characters.";
+          return;
+        }
+
+        const res = await fetch(`/api/admin/users/${userId}/password`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ new_password: newPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.style.color = "#991b1b";
+          msgEl.textContent = data.detail || "Failed to update password.";
+          return;
+        }
+        msgEl.style.color = "#166534";
+        msgEl.textContent = data.message;
+        input.value = "";
+      }
+
+      // --- Sale Event Builder (Blocks Already-Discounted Books) ---
+      const eventBookSelect = document.getElementById("eventBookSelect");
+      const eventDiscountSelect = document.getElementById(
+        "eventDiscountSelect",
+      );
+      const eventBookPreview = document.getElementById("eventBookPreview");
+      const addEventBookBtn = document.getElementById("addEventBookBtn");
+      const eventStagedBooksEl = document.getElementById("eventStagedBooks");
+      const createEventForm = document.getElementById("createEventForm");
+      const eventStatusMsg = document.getElementById("eventStatusMsg");
+      const eventStartInput = document.getElementById("event_start_date");
+      const eventEndInput = document.getElementById("event_end_date");
+
+      const stagedEventBooks = new Map(); // product_id -> { product_id, product_name, price, discount_percent }
+
+      function setEventStatus(text, colorClass = "text-slate-600") {
+        if (!eventStatusMsg) return;
+        eventStatusMsg.textContent = text;
+        eventStatusMsg.className = `text-xs font-semibold ${colorClass} min-h-4`;
+      }
+
+      function populateEventBookSelect() {
+        if (!eventBookSelect) return;
+        if (!allBooksCache.length) {
+          eventBookSelect.innerHTML = `<option value="">No books available</option>`;
+          if (addEventBookBtn) addEventBookBtn.disabled = true;
+          updateEventBookPreview();
+          return;
+        }
+
+        const eligibleBooks = allBooksCache.filter(
+          (b) => !isBookAlreadyDiscounted(b.product_id),
+        );
+
+        const optionsHtml = allBooksCache
+          .map((b) => {
+            const id = Number(b.product_id);
+            const price = Number(b.price ?? 0).toFixed(2);
+            const saleInfo = activeSaleBookMap.get(id);
+            if (saleInfo) {
+              return `<option value="${escapeHtml(id)}" disabled>#${escapeHtml(id)} — ${escapeHtml(b.product_name)} ($${price}) [Already on ${escapeHtml(saleInfo.sale_type)} -${escapeHtml(saleInfo.discount_percent)}%]</option>`;
+            }
+            return `<option value="${escapeHtml(id)}">#${escapeHtml(id)} — ${escapeHtml(b.product_name)} ($${price})</option>`;
+          })
+          .join("");
+
+        eventBookSelect.innerHTML = optionsHtml;
+
+        if (!eligibleBooks.length) {
+          if (addEventBookBtn) addEventBookBtn.disabled = true;
+          if (eventBookPreview) {
+            eventBookPreview.textContent =
+              "All books are currently in an active sale event.";
+            eventBookPreview.className = "text-xs text-amber-600 min-h-4";
+          }
+          return;
+        }
+
+        if (addEventBookBtn) addEventBookBtn.disabled = false;
+        const currentSelected = Number(eventBookSelect.value);
+        if (!currentSelected || isBookAlreadyDiscounted(currentSelected)) {
+          eventBookSelect.value = String(eligibleBooks[0].product_id);
+        }
+        updateEventBookPreview();
+      }
+
+      function updateEventBookPreview() {
+        if (!eventBookPreview) return;
+        const bookId = Number(eventBookSelect?.value);
+        const pct = Number(eventDiscountSelect?.value || 0);
+        const book = allBooksCache.find((b) => Number(b.product_id) === bookId);
+
+        if (!book || !pct) {
+          eventBookPreview.textContent = "";
+          return;
+        }
+
+        const saleInfo = activeSaleBookMap.get(bookId);
+        if (saleInfo) {
+          eventBookPreview.textContent = `Blocked: #${bookId} is already discounted in "${saleInfo.sale_type}" (-${saleInfo.discount_percent}%).`;
+          eventBookPreview.className =
+            "text-xs font-semibold text-rose-600 min-h-4";
+          if (addEventBookBtn) addEventBookBtn.disabled = true;
+          return;
+        }
+
+        if (addEventBookBtn) addEventBookBtn.disabled = false;
+        const orig = Number(book.price ?? 0);
+        const sale = (orig * (1 - pct / 100)).toFixed(2);
+        eventBookPreview.textContent = `Preview: $${orig.toFixed(2)} → $${sale} (${pct}% off)`;
+        eventBookPreview.className = "text-xs text-slate-500 min-h-4";
+      }
+
+      function renderStagedEventBooks() {
+        if (!eventStagedBooksEl) return;
+        const items = [...stagedEventBooks.values()];
+        if (!items.length) {
+          eventStagedBooksEl.innerHTML = `<li class="text-xs text-slate-400">No books staged yet.</li>`;
+          return;
+        }
+
+        eventStagedBooksEl.innerHTML = items
+          .map((item) => {
+            const sale = (
+              item.price *
+              (1 - item.discount_percent / 100)
+            ).toFixed(2);
+            return `
+          <li class="flex items-center justify-between gap-2 bg-white border border-pink-100 rounded-lg px-3 py-1.5">
+            <span>
+              <strong>#${escapeHtml(item.product_id)}</strong> ${escapeHtml(item.product_name)}
+              <span class="text-pink-600 font-semibold">(-${item.discount_percent}% → $${sale})</span>
+            </span>
+            <button
+              type="button"
+              data-remove-product-id="${escapeHtml(item.product_id)}"
+              class="text-xs text-rose-600 hover:underline cursor-pointer"
+            >
+              Remove
+            </button>
+          </li>
+        `;
+          })
+          .join("");
+
+        eventStagedBooksEl
+          .querySelectorAll("[data-remove-product-id]")
+          .forEach((btn) => {
+            btn.addEventListener("click", () => {
+              stagedEventBooks.delete(Number(btn.dataset.removeProductId));
+              renderStagedEventBooks();
+            });
+          });
+      }
+
+      eventBookSelect?.addEventListener("change", updateEventBookPreview);
+      eventDiscountSelect?.addEventListener("change", updateEventBookPreview);
+
+      addEventBookBtn?.addEventListener("click", () => {
+        const productId = Number(eventBookSelect?.value);
+        const discountPercent = Number(eventDiscountSelect?.value);
+        const book = allBooksCache.find(
+          (b) => Number(b.product_id) === productId,
+        );
+        if (!book || !discountPercent) return;
+
+        if (isBookAlreadyDiscounted(productId)) {
+          const saleInfo = activeSaleBookMap.get(productId);
+          setEventStatus(
+            `Book #${productId} (${book.product_name}) is already in active event "${saleInfo?.sale_type || "sale"}".`,
+            "text-rose-600",
+          );
+          return;
+        }
+
+        stagedEventBooks.set(productId, {
+          product_id: productId,
+          product_name: book.product_name,
+          price: Number(book.price ?? 0),
+          discount_percent: discountPercent,
+        });
+        setEventStatus("", "text-slate-600");
+        renderStagedEventBooks();
+      });
+
+      createEventForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const saleType = document
+          .getElementById("event_sale_type")
+          .value.trim();
+        const startDate = eventStartInput.value;
+        const endDate = eventEndInput.value;
+
+        if (endDate < startDate) {
+          setEventStatus(
+            "End date must be on or after start date.",
+            "text-rose-600",
+          );
+          return;
+        }
+
+        // Refresh active sales before submitting so stale UI can't double-discount
+        await loadActiveSaleBooksMap();
+
+        const blocked = [...stagedEventBooks.values()].filter((item) =>
+          isBookAlreadyDiscounted(item.product_id),
+        );
+        if (blocked.length) {
+          blocked.forEach((b) => stagedEventBooks.delete(b.product_id));
+          renderStagedEventBooks();
+          populateEventBookSelect();
+          setEventStatus(
+            `Removed already-discounted book(s): ${blocked.map((b) => `#${b.product_id}`).join(", ")}.`,
+            "text-rose-600",
+          );
+          return;
+        }
+
+        const books = [...stagedEventBooks.values()].map(
+          ({ product_id, discount_percent }) => ({
+            product_id,
+            discount_percent,
+          }),
+        );
+
+        if (!books.length) {
+          setEventStatus(
+            "Stage at least one eligible book before creating the event.",
+            "text-rose-600",
+          );
+          return;
+        }
+
+        const payload = {
+          sale_type: saleType,
+          start_date: startDate,
+          end_date: endDate,
+          books,
+        };
+
+        setEventStatus("Creating sale event...", "text-slate-600");
+
+        try {
+          const res = await fetch("/api/admin/events", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = await handleAuthFailure(
+              res,
+              eventStatusMsg,
+              formatApiError(data, "Failed to create event."),
+            );
+            setEventStatus(msg, "text-rose-600");
+            return;
+          }
+
+          setEventStatus(
+            `Event #${data.event_id} created! Applied: ${data.sync?.applied ?? 0}, Reverted: ${data.sync?.reverted ?? 0}.`,
+            "text-emerald-600",
+          );
+          stagedEventBooks.clear();
+          renderStagedEventBooks();
+          createEventForm.reset();
+          await loadAdminBooks();
+          await loadExistingSaleEvents();
+        } catch (err) {
+          console.error(err);
+          setEventStatus("Network error while creating event.", "text-rose-600");
+        }
+      });
+
+
+      // --- Existing Sale Event Manager ---
+      const existingSaleEventsEl = document.getElementById("existingSaleEvents");
+      const manageEventsStatus = document.getElementById("manageEventsStatus");
+      const EVENT_DISCOUNTS = [10, 15, 20, 25, 30, 50];
+
+      function setManageEventsStatus(message, error = false) {
+        if (!manageEventsStatus) return;
+        manageEventsStatus.textContent = message;
+        manageEventsStatus.className = `text-xs font-semibold mt-3 min-h-4 ${error ? "text-rose-600" : "text-emerald-600"}`;
+      }
+
+      function eventDiscountOptions(selected) {
+        return EVENT_DISCOUNTS.map((pct) =>
+          `<option value="${pct}" ${Number(selected) === pct ? "selected" : ""}>${pct}% off</option>`
+        ).join("");
+      }
+
+      async function loadExistingSaleEvents() {
+        if (!existingSaleEventsEl) return;
+        existingSaleEventsEl.innerHTML = `<p class="text-sm text-slate-500">Loading existing sale events...</p>`;
+        try {
+          const res = await fetch("/api/admin/events", { cache: "no-store" });
+          const data = await res.json();
+          if (!res.ok) {
+            existingSaleEventsEl.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(formatApiError(data, "Could not load sale events."))}</p>`;
+            return;
+          }
+          renderExistingSaleEvents(data.events || []);
+        } catch (err) {
+          console.error(err);
+          existingSaleEventsEl.innerHTML = `<p class="text-sm text-rose-600">Network error while loading sale events.</p>`;
+        }
+      }
+
+      function renderExistingSaleEvents(events) {
+        if (!events.length) {
+          existingSaleEventsEl.innerHTML = `<p class="text-sm text-slate-500">No sale events have been created yet.</p>`;
+          return;
+        }
+        existingSaleEventsEl.innerHTML = events.map((event) => {
+          const bookRows = (event.books || []).map((book) => `
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center border-t border-pink-100 py-2" data-event-book-row>
+              <div class="sm:col-span-7 text-sm">
+                <strong>#${escapeHtml(book.product_id)}</strong> ${escapeHtml(book.product_name)}
+                <span class="block text-xs text-slate-500">Current price: $${Number(book.current_price ?? 0).toFixed(2)}${book.is_applied ? " · Discount active" : ""}</span>
+              </div>
+              <div class="sm:col-span-3">
+                <select data-event-discount="${book.product_id}" class="w-full border border-pink-200 rounded-lg px-2 py-2 text-sm">${eventDiscountOptions(book.discount_percent)}</select>
+              </div>
+              <div class="sm:col-span-2 text-right">
+                <button type="button" data-remove-event-book="${book.product_id}" class="text-xs text-rose-600 hover:underline">Remove</button>
+              </div>
+            </div>`).join("");
+
+          const assigned = new Set((event.books || []).map((b) => Number(b.product_id)));
+          const available = allBooksCache.filter((b) => !assigned.has(Number(b.product_id)));
+          const addOptions = available.map((b) =>
+            `<option value="${Number(b.product_id)}">#${escapeHtml(b.product_id)} — ${escapeHtml(b.product_name)}</option>`
+          ).join("");
+
+          const status = new Date(`${event.end_date}T00:00:00`) <= new Date(new Date().toDateString())
+            ? "Expired"
+            : (new Date(`${event.start_date}T00:00:00`) > new Date(new Date().toDateString()) ? "Upcoming" : "Active");
+          return `
+            <article class="border border-pink-200 rounded-xl p-4 bg-pink-50/20" data-sale-event-card="${event.sale_event_id}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-bold text-slate-800">Event #${event.sale_event_id} <span class="text-xs font-semibold text-pink-600">(${status})</span></h3>
+                <span class="text-xs text-slate-500">${(event.books || []).length} book(s)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <label class="text-xs font-semibold text-slate-600">Event name
+                  <input data-event-name value="${escapeHtml(event.sale_type || "")}" class="mt-1 w-full border border-pink-200 rounded-lg px-3 py-2 text-sm">
+                </label>
+                <label class="text-xs font-semibold text-slate-600">Start date
+                  <input data-event-start type="date" value="${escapeHtml(event.start_date || "")}" class="mt-1 w-full border border-pink-200 rounded-lg px-3 py-2 text-sm">
+                </label>
+                <label class="text-xs font-semibold text-slate-600">End date
+                  <input data-event-end type="date" value="${escapeHtml(event.end_date || "")}" class="mt-1 w-full border border-pink-200 rounded-lg px-3 py-2 text-sm">
+                </label>
+              </div>
+              <div class="border border-pink-100 rounded-lg bg-white p-3 mb-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end mb-2">
+                  <label class="sm:col-span-7 text-xs font-semibold text-slate-600">Add another book
+                    <select data-add-event-book class="mt-1 w-full border border-pink-200 rounded-lg px-3 py-2 text-sm">
+                      <option value="">Select a book...</option>${addOptions}
+                    </select>
+                  </label>
+                  <label class="sm:col-span-3 text-xs font-semibold text-slate-600">Discount
+                    <select data-add-event-discount class="mt-1 w-full border border-pink-200 rounded-lg px-3 py-2 text-sm">${eventDiscountOptions(10)}</select>
+                  </label>
+                  <div class="sm:col-span-2">
+                    <button type="button" data-add-event-book-btn class="w-full bg-pink-100 hover:bg-pink-200 text-pink-700 rounded-lg px-3 py-2 text-sm font-semibold">Add</button>
+                  </div>
+                </div>
+                <div class="space-y-1">${bookRows || `<p class="text-xs text-slate-400">No books assigned to this event.</p>`}</div>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" data-save-event class="bg-pink-600 hover:bg-pink-700 text-white rounded-xl px-4 py-2 text-sm font-semibold">Save Event Changes</button>
+              </div>
+            </article>`;
+        }).join("");
+
+        existingSaleEventsEl.querySelectorAll("[data-sale-event-card]").forEach((card) => {
+          const books = new Map((events.find((e) => Number(e.sale_event_id) === Number(card.dataset.saleEventCard))?.books || [])
+            .map((b) => [Number(b.product_id), Number(b.discount_percent)]));
+
+          card.querySelectorAll("[data-remove-event-book]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              books.delete(Number(btn.dataset.removeEventBook));
+              card.querySelector(`[data-event-book-row] select[data-event-discount="${btn.dataset.removeEventBook}"]`)?.closest("[data-event-book-row]")?.remove();
+              btn.closest("[data-event-book-row]")?.remove();
+              card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+            });
+          });
+
+          card.querySelectorAll("[data-event-discount]").forEach((select) => {
+            select.addEventListener("change", () => {
+              books.set(Number(select.dataset.eventDiscount), Number(select.value));
+              card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+            });
+          });
+
+          card.querySelector("[data-add-event-book-btn]")?.addEventListener("click", () => {
+            const select = card.querySelector("[data-add-event-book]");
+            const productId = Number(select.value);
+            const book = allBooksCache.find((b) => Number(b.product_id) === productId);
+            if (!book || !productId) return;
+            if (books.has(productId)) {
+              setManageEventsStatus("That book is already assigned to this event.", true);
+              return;
+            }
+            books.set(productId, Number(card.querySelector("[data-add-event-discount]").value));
+            card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+            const row = document.createElement("div");
+            row.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 items-center border-t border-pink-100 py-2";
+            row.dataset.eventBookRow = "";
+            row.innerHTML = `<div class="sm:col-span-7 text-sm"><strong>#${escapeHtml(productId)}</strong> ${escapeHtml(book.product_name)}<span class="block text-xs text-slate-500">New book · discount will apply according to event dates</span></div><div class="sm:col-span-3"><select data-event-discount="${productId}" class="w-full border border-pink-200 rounded-lg px-2 py-2 text-sm">${eventDiscountOptions(books.get(productId))}</select></div><div class="sm:col-span-2 text-right"><button type="button" data-remove-event-book="${productId}" class="text-xs text-rose-600 hover:underline">Remove</button></div>`;
+            card.querySelector(".space-y-1").appendChild(row);
+            row.querySelector("[data-event-discount]").addEventListener("change", (e) => {
+              books.set(productId, Number(e.target.value));
+              card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+            });
+            row.querySelector("[data-remove-event-book]").addEventListener("click", () => {
+              books.delete(productId);
+              row.remove();
+              card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+            });
+            select.querySelector(`option[value="${productId}"]`)?.remove();
+            select.value = "";
+            card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+          });
+
+          card.dataset.booksState = JSON.stringify([...books].map(([product_id, discount_percent]) => ({ product_id, discount_percent })));
+          card.querySelector("[data-save-event]")?.addEventListener("click", async () => {
+            const payload = {
+              sale_type: card.querySelector("[data-event-name]").value.trim(),
+              start_date: card.querySelector("[data-event-start]").value,
+              end_date: card.querySelector("[data-event-end]").value,
+              books: JSON.parse(card.dataset.booksState || "[]"),
+            };
+            if (!payload.sale_type || !payload.start_date || !payload.end_date) {
+              setManageEventsStatus("Please complete the event name and both dates.", true);
+              return;
+            }
+            if (payload.end_date <= payload.start_date) {
+              setManageEventsStatus("End date must be after start date.", true);
+              return;
+            }
+            setManageEventsStatus(`Saving event #${card.dataset.saleEventCard}...`);
+            try {
+              const res = await fetch(`/api/admin/events/${card.dataset.saleEventCard}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              });
+              const result = await res.json();
+              if (!res.ok) {
+                setManageEventsStatus(formatApiError(result, "Could not save event changes."), true);
+                return;
+              }
+              setManageEventsStatus(`Event #${card.dataset.saleEventCard} saved successfully.`);
+              await loadAdminBooks();
+              await loadExistingSaleEvents();
+            } catch (err) {
+              console.error(err);
+              setManageEventsStatus("Network error while saving event.", true);
+            }
+          });
+        });
+      }
+
+      document.getElementById("refreshSaleEventsBtn")
+        ?.addEventListener("click", loadExistingSaleEvents);
+
       document
         .getElementById("refreshAdminBooksBtn")
         ?.addEventListener("click", loadAdminBooks);
@@ -1401,75 +2152,35 @@
       document.addEventListener("DOMContentLoaded", async () => {
         await syncAuthAndHeader();
         await Promise.all([loadAdminBooks(), loadAdminSupportMessages()]);
+        await loadExistingSaleEvents();
       });
-      
+
+      async function adminResetUserPw(userId) {
+        const input = document.getElementById(`newPw-${userId}`);
+        const msgEl = document.getElementById("adminResetMsg");
+        const newPassword = input?.value || "";
+        if (newPassword.length < 6) {
+          msgEl.className = "text-xs font-semibold mt-3 min-h-4 text-rose-600";
+          msgEl.textContent = "Password must be at least 6 characters.";
+          return;
+        }
+
+        const res = await fetch(`/api/admin/users/${userId}/password`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ new_password: newPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.className = "text-xs font-semibold mt-3 min-h-4 text-rose-600";
+          msgEl.textContent = formatApiError(data, "Failed to update password.");
+          return;
+        }
+        msgEl.className = "text-xs font-semibold mt-3 min-h-4 text-emerald-600";
+        msgEl.textContent = data.message;
+        input.value = "";
+      }
+      window.adminResetUserPw = adminResetUserPw;
     </script>
-    <section class="admin-card" style="margin-top: 2rem;">
-  <h2>Reset User Password</h2>
-  <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
-    <input type="text" id="adminUserSearch" placeholder="Search by user_id, username, or email" style="flex:1; padding:0.5rem;" />
-    <button type="button" id="adminUserSearchBtn">Search</button>
-  </div>
-  <div id="adminUserResults"></div>
-  <p id="adminResetMsg" style="margin-top:0.75rem; font-size:0.9rem;"></p>
-</section>
-
-<script>
-  document.getElementById("adminUserSearchBtn").addEventListener("click", async () => {
-    const q = document.getElementById("adminUserSearch").value.trim();
-    const resultsEl = document.getElementById("adminUserResults");
-    const msgEl = document.getElementById("adminResetMsg");
-    msgEl.textContent = "";
-    if (!q) return;
-
-    const res = await fetch(`/api/admin/users/lookup?q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    if (!res.ok) {
-      resultsEl.innerHTML = `<p style="color:#991b1b;">${data.detail || "Lookup failed"}</p>`;
-      return;
-    }
-
-    if (!data.users.length) {
-      resultsEl.innerHTML = `<p>No matching users found.</p>`;
-      return;
-    }
-
-    resultsEl.innerHTML = data.users.map(u => `
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; padding:0.65rem; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:0.5rem;">
-        <div style="flex:1; min-width:180px;">
-          <strong>#${u.user_id} ${u.user_name}</strong> (${u.email})
-        </div>
-        <input type="password" id="newPw-${u.user_id}" placeholder="New password (min 6)" minlength="6" style="padding:0.4rem;" />
-        <button type="button" onclick="adminResetUserPw(${u.user_id})">Update Password</button>
-      </div>
-    `).join("");
-  });
-
-  async function adminResetUserPw(userId) {
-    const input = document.getElementById(`newPw-${userId}`);
-    const msgEl = document.getElementById("adminResetMsg");
-    const newPassword = input.value;
-    if (!newPassword || newPassword.length < 6) {
-      msgEl.style.color = "#991b1b";
-      msgEl.textContent = "Password must be at least 6 characters.";
-      return;
-    }
-
-    const res = await fetch(`/api/admin/users/${userId}/password`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ new_password: newPassword }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      msgEl.style.color = "#991b1b";
-      msgEl.textContent = data.detail || "Failed to update password.";
-      return;
-    }
-    msgEl.style.color = "#166534";
-    msgEl.textContent = data.message;
-    input.value = "";
-  }
-</script>
   </body>
 </html>

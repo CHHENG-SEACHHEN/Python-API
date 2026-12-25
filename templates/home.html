@@ -260,75 +260,109 @@
     <main class="flex-1">
       <!-- HERO + PERSONALIZED WELCOME + SEARCH -->
       <section
-        class="bg-gradient-to-br from-pink-100 via-rose-50 to-white border-b border-pink-200"
+        class="relative overflow-hidden bg-gradient-to-br from-pink-100 via-rose-50 to-white border-b border-pink-200"
       >
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <div class="text-center max-w-2xl mx-auto">
-            <span
-              class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-pink-200 text-pink-600 text-xs sm:text-sm font-semibold shadow-sm mb-4"
-            >
-              <img
-                src="/static/image/flamingo.png"
-                alt="flamingo image"
-                class="size-6 rounded-full"
-              />
-              <span>Flamingo Swain Book</span>
-            </span>
+        <!-- Soft, desaturated book-cover backdrop (no motion, no harsh contrast) -->
+        <div
+          id="heroBgBooksWrapper"
+          aria-hidden="true"
+          class="pointer-events-none select-none absolute inset-0 overflow-hidden grayscale opacity-45"
+        >
+          <div
+            id="heroBgFrame0"
+            class="hero-fade-layer hero-fade-delay-0 absolute inset-0 grid grid-cols-4 sm:grid-cols-6 gap-3 p-3 scale-105 blur-[6px] opacity-0"
+          ></div>
+          <div
+            id="heroBgFrame1"
+            class="hero-fade-layer hero-fade-delay-1 absolute inset-0 grid grid-cols-4 sm:grid-cols-6 gap-3 p-3 scale-105 blur-[6px] opacity-0"
+          ></div>
+          <div
+            id="heroBgFrame2"
+            class="hero-fade-layer hero-fade-delay-2 absolute inset-0 grid grid-cols-4 sm:grid-cols-6 gap-3 p-3 scale-105 blur-[6px] opacity-0"
+          ></div>
+        </div>
 
-            <h1
-              id="welcomeHeading"
-              class="text-3xl sm:text-5xl font-extrabold text-pink-600 tracking-tight leading-tight"
-            >
-              Welcome to our little book store!
-            </h1>
+        <!-- Lighter veil so the books stay visible behind the text -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-gradient-to-b from-pink-50/60 via-white/55 to-pink-50/70"
+        ></div>
 
-            <p
-              id="welcomeSubtitle"
-              class="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed"
-            >
-              Discover your next favorite read, browse seasonal promotions, and
-              explore our best-selling titles all in one cozy place.
-            </p>
-
-            <!-- Search Bar -->
-            <div class="mt-6 flex items-center justify-center max-w-lg mx-auto">
-              <div class="relative flex w-full shadow-sm rounded-full">
-                <i
-                  class="fa-solid fa-magnifying-glass text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                ></i>
-                <input
-                  id="bookSearchInput"
-                  type="text"
-                  class="w-full border-2 border-pink-400 focus:border-pink-600 focus:outline-none rounded-l-full pl-11 pr-4 h-12 bg-white text-sm sm:text-base"
-                  placeholder="Search books by title or author..."
+        <!-- Foreground content (unchanged inside, just added relative z-10) -->
+        <div
+          class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14"
+        >
+            <div class="text-center max-w-2xl mx-auto">
+              <span
+                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-pink-200 text-pink-600 text-xs sm:text-sm font-semibold shadow-sm mb-4"
+              >
+                <img
+                  src="/static/image/flamingo.png"
+                  alt="flamingo image"
+                  class="size-6 rounded-full"
                 />
-                <button
-                  id="bookSearchBtn"
-                  type="button"
-                  class="bg-pink-600 hover:bg-pink-700 text-white px-6 rounded-r-full h-12 font-semibold text-sm sm:text-base transition-colors cursor-pointer shrink-0"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
+                <span>Flamingo Swain Book</span>
+              </span>
 
-            <!-- Quick CTA Buttons -->
-            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="/sale"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition-colors"
+              <h1
+                id="welcomeHeading"
+                class="text-3xl sm:text-5xl font-extrabold text-pink-600 tracking-tight leading-tight"
               >
-                <i class="fa-solid fa-compass"></i>
-                <span>Browse All Books</span>
-              </a>
-              <a
-                id="viewSaleEventBtn"
-                href="#saleEventSection"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-pink-50 text-pink-600 border border-pink-300 font-semibold text-sm shadow-sm transition-colors"
+                Welcome to our little book store!
+              </h1>
+
+              <p
+                id="welcomeSubtitle"
+                class="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed"
               >
-                <i class="fa-solid fa-tags"></i>
-                <span>View Sale Event</span>
-              </a>
+                Discover your next favorite read, browse seasonal promotions,
+                and explore our best-selling titles all in one cozy place.
+              </p>
+
+              <!-- Search Bar -->
+              <div
+                class="mt-6 flex items-center justify-center max-w-lg mx-auto"
+              >
+                <div class="relative flex w-full shadow-sm rounded-full">
+                  <i
+                    class="fa-solid fa-magnifying-glass text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  ></i>
+                  <input
+                    id="bookSearchInput"
+                    type="text"
+                    class="w-full border-2 border-pink-400 focus:border-pink-600 focus:outline-none rounded-l-full pl-11 pr-4 h-12 bg-white text-sm sm:text-base"
+                    placeholder="Search books by title or author..."
+                  />
+                  <button
+                    id="bookSearchBtn"
+                    type="button"
+                    class="bg-pink-600 hover:bg-pink-700 text-white px-6 rounded-r-full h-12 font-semibold text-sm sm:text-base transition-colors cursor-pointer shrink-0"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick CTA Buttons -->
+              <div
+                class="mt-5 flex flex-wrap items-center justify-center gap-3"
+              >
+                <a
+                  href="/sale"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition-colors"
+                >
+                  <i class="fa-solid fa-compass"></i>
+                  <span>Browse All Books</span>
+                </a>
+                <a
+                  id="viewSaleEventBtn"
+                  href="#saleEventSection"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-pink-50 text-pink-600 border border-pink-300 font-semibold text-sm shadow-sm transition-colors"
+                >
+                  <i class="fa-solid fa-tags"></i>
+                  <span>View Sale Event</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -429,10 +463,16 @@
             </div>
           </div>
 
-          <!-- Placeholder event type preview chips -->
+          <!-- Active Event Switcher (shown when 2+ events are live) -->
+          <div
+            id="saleEventSwitcher"
+            class="mt-4 flex flex-wrap items-center gap-2"
+          ></div>
+
+          <!-- Per-Event Containers (Best Sellings style) -->
           <div
             id="saleEventHighlights"
-            class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
+            class="mt-4 space-y-6"
           ></div>
         </section>
 
@@ -733,36 +773,350 @@
         }
       }
 
-      // -------------------------------------------------------------
-      // SALE EVENT PLACEHOLDER (Replace MOCK_SALE_EVENT with DB API)
-      // -------------------------------------------------------------
-      const MOCK_SALE_EVENT = {
-        event_type: "Year-End Clearance",
-        title: "December Book Fair Sale",
-        description:
-          "Save on selected best-sellers, student essentials, and curated bundles. (Placeholder preview — connect this to your database sales table when ready.)",
-        discount_label: "UP TO 30%",
-        date_range: "Dec 20 – Dec 31, 2026",
-        cta_url: "/sale",
-        cta_text: "Shop Event Deals",
-        highlights: [
-          {
-            icon: "fa-solid fa-fire",
-            type: "Flash Sale",
-            note: "Limited-time markdowns on selected titles",
-          },
-          {
-            icon: "fa-solid fa-layer-group",
-            type: "Bundle Offer",
-            note: "Buy 2+ books and save extra at checkout",
-          },
-          {
-            icon: "fa-solid fa-star",
-            type: "Member Perk",
-            note: "Special promos when signed in to your account",
-          },
-        ],
-      };
+// Distinct pink shades for 1, 2, 3+ active events
+      const EVENT_PINK_THEMES = [
+        {
+          gradient: "from-pink-600 via-pink-500 to-rose-400",
+          badgeText: "text-pink-600",
+          border: "border-pink-200",
+          pillActive: "bg-pink-600 text-white border-pink-600",
+          pillIdle: "bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100",
+          accentText: "text-pink-600",
+          groupHover: "group-hover:text-pink-600",
+          accentBg: "bg-pink-50",
+        },
+        {
+          gradient: "from-fuchsia-600 via-pink-500 to-pink-400",
+          badgeText: "text-fuchsia-700",
+          border: "border-fuchsia-200",
+          pillActive: "bg-fuchsia-600 text-white border-fuchsia-600",
+          pillIdle: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-100",
+          accentText: "text-fuchsia-700",
+          groupHover: "group-hover:text-fuchsia-700",
+          accentBg: "bg-fuchsia-50",
+        },
+        {
+          gradient: "from-rose-600 via-rose-500 to-pink-400",
+          badgeText: "text-rose-700",
+          border: "border-rose-200",
+          pillActive: "bg-rose-600 text-white border-rose-600",
+          pillIdle: "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100",
+          accentText: "text-rose-700",
+          groupHover: "group-hover:text-rose-700",
+          accentBg: "bg-rose-50",
+        },
+        {
+          gradient: "from-pink-700 via-fuchsia-600 to-rose-500",
+          badgeText: "text-pink-700",
+          border: "border-pink-300",
+          pillActive: "bg-pink-700 text-white border-pink-700",
+          pillIdle: "bg-pink-100 text-pink-800 border-pink-300 hover:bg-pink-200",
+          accentText: "text-pink-700",
+          groupHover: "group-hover:text-pink-700",
+          accentBg: "bg-pink-100/70",
+        },
+      ];
+
+      let activeSaleEvents = [];
+      let saleBooksAll = [];
+      let selectedEventIdx = 0;
+
+      function getEventId(ev) {
+        return Number(ev?.sale_event_id ?? ev?.event_id ?? 0);
+      }
+
+      function applyBannerTheme(theme) {
+        const card = document.getElementById("saleEventCard");
+        const badge = document.getElementById("saleEventTypeBadge");
+        const cta = document.getElementById("saleEventCta");
+        if (!card) return;
+
+        card.className = `relative overflow-hidden rounded-2xl bg-gradient-to-r ${theme.gradient} text-white shadow-md p-6 sm:p-8 transition-colors duration-300`;
+        if (badge) {
+          badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white ${theme.badgeText} text-xs font-bold uppercase tracking-wide shadow-sm`;
+        }
+        if (cta) {
+          cta.className = `inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-pink-50 ${theme.badgeText} font-bold text-sm shadow transition-colors`;
+        }
+      }
+
+      function renderEventBookCard(b, theme) {
+        const imgSrc = isSafeUrl(b.image_url)
+          ? b.image_url
+          : BEST_SELLING_FALLBACK_IMG;
+        const origNum = Number(b.original_price ?? b.price ?? 0);
+        const saleNum = Number(b.sale_price ?? b.price ?? 0);
+        const hasDiscount = origNum > saleNum && origNum > 0;
+        const pct = Number(b.discount_percent ?? 0);
+
+        return `
+          <a
+            href="/sale?book=${encodeURIComponent(b.product_id)}"
+            class="group h-full border ${theme.border} bg-white rounded-xl p-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div class="w-full h-56 overflow-hidden rounded-lg bg-pink-50 mb-3 relative">
+                <img
+                  src="${escapeHtml(imgSrc)}"
+                  alt="${escapeHtml(b.product_name)}"
+                  onerror="this.onerror=null;this.src='${BEST_SELLING_FALLBACK_IMG}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                ${
+                  pct > 0
+                    ? `<span class="absolute top-2 left-2 text-[11px] font-extrabold bg-pink-600 text-white px-2 py-0.5 rounded-full shadow">-${escapeHtml(pct)}%</span>`
+                    : ""
+                }
+              </div>
+              <h4 class="font-bold text-base text-slate-800 ${theme.groupHover} transition-colors line-clamp-1">
+                ${escapeHtml(b.product_name)}
+              </h4>
+              ${
+                b.author
+                  ? `<p class="text-xs text-slate-600 mt-0.5 line-clamp-1">by ${escapeHtml(b.author)}</p>`
+                  : ""
+              }
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
+              <div class="flex items-center gap-2">
+                ${
+                  hasDiscount
+                    ? `<span class="text-xs text-slate-400 line-through">$${origNum.toFixed(2)}</span>`
+                    : ""
+                }
+                <span class="font-extrabold ${theme.accentText} ${theme.accentBg} text-sm px-2 py-0.5 rounded-md ring-1 ring-pink-200">
+                  $${saleNum.toFixed(2)}
+                </span>
+              </div>
+              <span class="text-[11px] font-semibold text-pink-700">View</span>
+            </div>
+          </a>
+        `;
+      }
+
+      function renderSaleEventsUI() {
+        const titleEl = document.getElementById("saleEventTitle");
+        const descEl = document.getElementById("saleEventDescription");
+        const typeEl = document.getElementById("saleEventTypeBadge");
+        const dateEl = document.getElementById("saleEventDateRange");
+        const discountEl = document.getElementById("saleEventDiscount");
+        const switcherEl = document.getElementById("saleEventSwitcher");
+        const containersEl = document.getElementById("saleEventHighlights");
+
+        if (!activeSaleEvents.length) {
+          applyBannerTheme(EVENT_PINK_THEMES[0]);
+          if (typeEl) typeEl.innerHTML = `<i class="fa-solid fa-bolt"></i><span>No Active Sales</span>`;
+          if (dateEl) dateEl.innerHTML = `<i class="fa-regular fa-calendar"></i><span>Check back soon</span>`;
+          if (titleEl) titleEl.textContent = "No active sale events right now";
+          if (descEl) descEl.textContent = "Browse our full catalog for everyday prices and upcoming promotions.";
+          if (discountEl) discountEl.textContent = "0%";
+          if (switcherEl) switcherEl.innerHTML = "";
+          if (containersEl) containersEl.innerHTML = "";
+          return;
+        }
+
+        const safeIdx = Math.min(selectedEventIdx, activeSaleEvents.length - 1);
+        const lead = activeSaleEvents[safeIdx];
+        const leadId = getEventId(lead);
+        const leadTheme = EVENT_PINK_THEMES[safeIdx % EVENT_PINK_THEMES.length];
+
+        applyBannerTheme(leadTheme);
+
+        if (typeEl) {
+          typeEl.innerHTML = `<i class="fa-solid fa-bolt"></i><span>${escapeHtml(lead.sale_type)}</span>`;
+        }
+        if (dateEl) {
+          dateEl.innerHTML = `<i class="fa-regular fa-calendar"></i><span>${escapeHtml(lead.start_date)} – ${escapeHtml(lead.end_date)}</span>`;
+        }
+
+        const namesList = activeSaleEvents.map((ev) => ev.sale_type).join(", ");
+        if (titleEl) {
+          titleEl.textContent =
+            activeSaleEvents.length === 1
+              ? `${lead.sale_type} is Live!`
+              : `${activeSaleEvents.length} Sale Events Are Live!`;
+        }
+        if (descEl) {
+          descEl.textContent =
+            activeSaleEvents.length === 1
+              ? `1 event is live right now: ${lead.sale_type} (${lead.start_date} – ${lead.end_date}). Grab discounted books before the sale ends.`
+              : `${activeSaleEvents.length} events are live right now: ${namesList}. Switch between events below to preview their discounted books.`;
+        }
+
+        const leadBooks = saleBooksAll.filter(
+          (b) => Number(b.sale_event_id ?? b.event_id ?? 0) === leadId,
+        );
+        const maxPct = Math.max(
+          0,
+          ...leadBooks.map((b) => Number(b.discount_percent ?? 0)),
+        );
+        if (discountEl) {
+          discountEl.textContent = maxPct > 0 ? `UP TO ${maxPct}%` : "SPECIAL";
+        }
+
+        // Switcher pills when 2+ events are live (each in its own pink shade)
+        if (switcherEl) {
+          switcherEl.innerHTML =
+            activeSaleEvents.length > 1
+              ? activeSaleEvents
+                  .map((ev, idx) => {
+                    const theme = EVENT_PINK_THEMES[idx % EVENT_PINK_THEMES.length];
+                    const active = idx === safeIdx;
+                    return `
+                      <button
+                        type="button"
+                        data-event-idx="${idx}"
+                        class="sale-event-pill px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                          active ? theme.pillActive : theme.pillIdle
+                        }"
+                      >
+                        ${escapeHtml(ev.sale_type)}
+                      </button>
+                    `;
+                  })
+                  .join("")
+              : "";
+
+          switcherEl.querySelectorAll(".sale-event-pill").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedEventIdx = Number(btn.dataset.eventIdx || 0);
+              renderSaleEventsUI();
+            });
+          });
+        }
+
+        // Best Sellings-style container per active event
+        if (containersEl) {
+          containersEl.innerHTML = activeSaleEvents
+            .map((ev, idx) => {
+              const evId = getEventId(ev);
+              const theme = EVENT_PINK_THEMES[idx % EVENT_PINK_THEMES.length];
+              const evBooks = saleBooksAll
+                .filter((b) => Number(b.sale_event_id ?? b.event_id ?? 0) === evId)
+                .slice(0, 4);
+
+              return `
+                <div class="rounded-2xl bg-gradient-to-r ${theme.gradient} p-4 sm:p-5 shadow-md">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                      <h3 class="text-lg font-extrabold text-white">
+                        ${escapeHtml(ev.sale_type)}
+                      </h3>
+                      <div class="sale-countdown mt-1" data-ends-at="${getSaleEndMs(ev)}"></div>
+                    </div>
+                    <a
+                      href="/sale?event=${encodeURIComponent(evId)}"
+                      class="text-xs font-bold text-white hover:underline"
+                    >
+                      View all in event →
+                    </a>
+                  </div>
+
+                  ${
+                    evBooks.length
+                      ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                          ${evBooks.map((b) => renderEventBookCard(b, theme)).join("")}
+                        </div>`
+                      : `<p class="text-sm text-white py-4">No books attached to this event yet.</p>`
+                  }
+                </div>
+              `;
+            })
+            .join("");
+          updateSaleCountdowns();
+        }
+      }
+
+      // --- Sale countdown (same moment for every visitor) ---
+      // Time zone that "00:00" refers to. +07:00 = Cambodia.
+      const SALE_TZ_OFFSET = "+07:00";
+      let serverTimeAtSync = Date.now();
+      let perfAtSync = performance.now();
+      const expiredSaleTimes = new Set();
+
+      // Server's clock, so a wrong clock on the visitor's device doesn't matter
+      function serverNow() {
+        return serverTimeAtSync + (performance.now() - perfAtSync);
+      }
+
+      function syncServerClock(res, data, requestStarted) {
+        // Uses data.server_time (e.g. from the database) if the API sends it,
+        // otherwise the web server's "Date" response header
+        const ms = Date.parse(data?.server_time || res.headers.get("Date") || "");
+        if (Number.isNaN(ms)) return;
+        perfAtSync = performance.now();
+        serverTimeAtSync = ms + (perfAtSync - requestStarted) / 2;
+      }
+
+      // 00:00 at the start of the event's end date
+      function getSaleEndMs(ev) {
+        const day = String(ev?.end_date ?? "").slice(0, 10);
+        return Date.parse(`${day}T00:00:00${SALE_TZ_OFFSET}`);
+      }
+
+      function updateSaleCountdowns() {
+        const now = serverNow();
+        let justEnded = false;
+
+        document.querySelectorAll(".sale-countdown").forEach((el) => {
+          const endsAt = Number(el.dataset.endsAt);
+          if (!Number.isFinite(endsAt)) return;
+          const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
+
+          if (left === 0) {
+            el.innerHTML = `<span class="text-sm font-bold text-white">Sale has ended</span>`;
+            if (!expiredSaleTimes.has(endsAt)) {
+              expiredSaleTimes.add(endsAt);
+              justEnded = true;
+            }
+            return;
+          }
+
+          const parts = [
+            ["Days", Math.floor(left / 86400)],
+            ["Hours", Math.floor(left / 3600) % 24],
+            ["Mins", Math.floor(left / 60) % 60],
+            ["Secs", left % 60],
+          ];
+          el.innerHTML = `
+            <p class="text-[11px] font-bold uppercase tracking-wide text-white mb-1">Ends in</p>
+            <div class="flex gap-1.5" role="timer">
+              ${parts
+                .map(
+                  ([label, value]) => `
+                    <div class="min-w-11 rounded-lg bg-white/20 text-white text-center px-1.5 py-1">
+                      <div class="text-base font-extrabold tabular-nums">${String(value).padStart(2, "0")}</div>
+                      <div class="text-[9px] font-bold uppercase">${label}</div>
+                    </div>`,
+                )
+                .join("")}
+            </div>`;
+        });
+
+        // Refresh the list once when a timer hits zero
+        if (justEnded) loadActiveSalesForHome();
+      }
+
+      setInterval(updateSaleCountdowns, 1000);
+      // Re-sync when the visitor returns to the tab (e.g. after sleep)
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) loadActiveSalesForHome();
+      });
+
+      async function loadActiveSalesForHome() {
+        try {
+          const requestStarted = performance.now();
+          const res = await fetch("/api/sales", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          syncServerClock(res, data, requestStarted);
+          activeSaleEvents = Array.isArray(data.events) ? data.events : [];
+          saleBooksAll = Array.isArray(data.sale_books) ? data.sale_books : [];
+          renderSaleEventsUI();
+        } catch (err) {
+          console.error("Failed to load active sales:", err);
+        }
+      }
 
       const viewSaleEventBtn = document.getElementById("viewSaleEventBtn");
       const saleEventSection = document.getElementById("saleEventSection");
@@ -815,8 +1169,6 @@
             .join("");
         }
       }
-
-      renderSaleEventPreview(MOCK_SALE_EVENT);
 
       // -------------------------------------------------------------
       // BEST SELLINGS CAROUSEL
@@ -1005,6 +1357,39 @@
         }
       }
 
+        function renderHeroBgBooks(books) {
+        const frames = [
+          document.getElementById("heroBgFrame0"),
+          document.getElementById("heroBgFrame1"),
+          document.getElementById("heroBgFrame2"),
+        ];
+        if (frames.some((el) => !el) || !books.length) return;
+
+        const tileCount = 18;
+        const makeFrameHtml = (offset) =>
+          Array.from({ length: tileCount }, (_, idx) => {
+            const book = books[(idx + offset) % books.length];
+            const imgSrc = isSafeUrl(book.image_url)
+              ? book.image_url
+              : BEST_SELLING_FALLBACK_IMG;
+            return `
+              <div class="rounded-xl overflow-hidden bg-white/80 shadow-sm aspect-[3/4]">
+                <img
+                  src="${escapeHtml(imgSrc)}"
+                  alt=""
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${BEST_SELLING_FALLBACK_IMG}';"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            `;
+          }).join("");
+
+        frames[0].innerHTML = makeFrameHtml(0);
+        frames[1].innerHTML = makeFrameHtml(2);
+        frames[2].innerHTML = makeFrameHtml(5);
+      }
+
       async function loadBestSellingBooks() {
         try {
           const res = await fetch("/api/books/best-selling");
@@ -1018,6 +1403,7 @@
             ? data.books.slice(0, 8)
             : [];
           bestSellingSlideIndex = 0;
+          renderHeroBgBooks(bestSellingBooks);
           renderBestSellingSlide();
           restartBestSellingAutoSlide();
         } catch (err) {
@@ -1158,6 +1544,8 @@
         }
       }
 
+      loadBestSellingBooks();
+      loadActiveSalesForHome();
       syncAuthAndHeader();
     </script>
   </body>

@@ -1,8 +1,17 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional
 from typing import Literal, Optional
-from pydantic import BaseModel, Field
 from decimal import Decimal
+from datetime import date
+
+DISCOUNT_MULTIPLIERS = {
+    10: Decimal("0.90"),
+    15: Decimal("0.85"),
+    20: Decimal("0.80"),
+    25: Decimal("0.75"),
+    30: Decimal("0.70"),
+    50: Decimal("0.50"),
+}
 
 class UserSignup(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -84,3 +93,22 @@ class PasswordResetSupportRequest(BaseModel):
 
 class AdminPasswordReset(BaseModel):
     new_password: str = Field(..., min_length=6) 
+
+class EventBookItem(BaseModel):
+    product_id: int = Field(..., ge=1)
+    discount_percent: Literal[10, 15, 20, 25, 30, 50]
+
+class SaleEventCreate(BaseModel):
+    sale_type: str = Field(..., min_length=1, max_length=200)
+    start_date: date
+    end_date: date
+    books: List[EventBookItem] = Field(default_factory=list)
+
+class SaleEventAddBooks(BaseModel):
+    books: List[EventBookItem] = Field(..., min_length=1)
+
+class SaleEventUpdate(BaseModel):
+    sale_type: str = Field(..., min_length=1, max_length=100)
+    start_date: date
+    end_date: date
+    books: list[dict] = Field(default_factory=list)

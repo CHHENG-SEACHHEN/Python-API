@@ -14,12 +14,21 @@ import os
 import json
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, date
 
 from database import get_db
-from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate, PasswordResetSupportRequest, PasswordResetRequest, AdminPasswordReset
+from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate, PasswordResetSupportRequest, PasswordResetRequest, AdminPasswordReset, SaleEventCreate, SaleEventUpdate
 from security import hash_password, verify_password, create_access_token, verify_token, COOKIE_NAME, COOKIE_SECURE
 import mysql.connector
+
+DISCOUNT_RATE_MAP = {
+    10: Decimal("0.90"),
+    15: Decimal("0.85"),
+    20: Decimal("0.80"),
+    25: Decimal("0.75"),
+    30: Decimal("0.70"),
+    50: Decimal("0.50"),
+}
  
 BASE_DIR = Path(__file__).resolve().parent
 MAX_PFP_SIZE = 16 * 1024 * 1024
@@ -89,13 +98,154 @@ def require_staff(current_user: dict = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail="Cashier or admin access required")
     return current_user
 
+# Sale dates follow Cambodia time (UTC+7)
+SALE_TZ = timezone(timedelta(hours=7))
+
+def get_db_now(db) -> datetime:
+    """Current time from the database clock, in SALE_TZ."""
+    cursor = db.cursor(dictionary=True)
+    try:
+        # UTC_TIMESTAMP ignores the MySQL session time zone setting
+        cursor.execute("SELECT UTC_TIMESTAMP(3) AS utc_now")
+        utc_now = cursor.fetchone()["utc_now"]
+    finally:
+        cursor.close()
+    return utc_now.replace(tzinfo=timezone.utc).astimezone(SALE_TZ)
+
+def sync_sale_events_by_python_date(db) -> dict:
+    """
+    Date check using the database clock:
+    - Applies event discounts when start_date <= today < end_date.
+    - Reverts product prices back to original_price once today >= end_date
+      (the sale ends at 00:00 on end_date).
+    - Sets @python_sale_gate = 1 so trg_product_update records the change.
+    """
+    today = get_db_now(db).date()
+    cursor = db.cursor(dictionary=True)
+    applied_count = 0
+    reverted_count = 0
+
+    try:
+        cursor.execute("SET @python_sale_gate = 1")
+
+        # 1. Revert expired events (today >= end_date)
+        cursor.execute(
+            """
+            SELECT
+                epd.sale_event_id,
+                epd.product_id,
+                epd.original_price,
+                se.sale_type,
+                se.end_date
+            FROM event_product_discounts epd
+            INNER JOIN sale_events se ON se.sale_event_id = epd.sale_event_id
+            WHERE se.end_date <= %s
+              AND epd.is_applied = 1
+              AND epd.is_reverted = 0
+              AND epd.original_price IS NOT NULL
+            """,
+            (today,),
+        )
+        expired_rows = cursor.fetchall()
+        cursor.execute("SET @sale_update_reason = 'event_ended_revert'")
+
+        for row in expired_rows:
+            orig_price = Decimal(str(row["original_price"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            cursor.execute(
+                """
+                UPDATE products
+                SET price = %s,
+                    sale_event_id = NULL
+                WHERE product_id = %s
+                """,
+                (orig_price, row["product_id"]),
+            )
+            cursor.execute(
+                """
+                UPDATE event_product_discounts
+                SET is_reverted = 1
+                WHERE sale_event_id = %s
+                  AND product_id = %s
+                """,
+                (row["sale_event_id"], row["product_id"]),
+            )
+            reverted_count += 1
+
+        # 2. Apply active events (start_date <= today < end_date)
+        cursor.execute(
+            """
+            SELECT
+                epd.sale_event_id,
+                epd.product_id,
+                epd.multiplier,
+                epd.original_price,
+                se.sale_type,
+                se.end_date,
+                p.price AS current_price
+            FROM event_product_discounts epd
+            INNER JOIN sale_events se ON se.sale_event_id = epd.sale_event_id
+            INNER JOIN products p ON p.product_id = epd.product_id
+            WHERE se.start_date <= %s
+              AND se.end_date > %s
+              AND epd.is_applied = 0
+            """,
+            (today, today),
+        )
+        active_rows = cursor.fetchall()
+        cursor.execute("SET @sale_update_reason = 'event_started_apply'")
+
+        for row in active_rows:
+            base_price = Decimal(str(row["current_price"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            rate = Decimal(str(row["multiplier"]))
+            discounted_price = (base_price * rate).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+
+            cursor.execute(
+                """
+                UPDATE event_product_discounts
+                SET original_price = %s, is_applied = 1, is_reverted = 0
+                WHERE sale_event_id = %s
+                  AND product_id = %s
+                """,
+                (base_price, row["sale_event_id"], row["product_id"]),
+            )
+            cursor.execute(
+                """
+                UPDATE products
+                SET price = %s,
+                    sale_event_id = %s
+                WHERE product_id = %s
+                """,
+                (
+                    discounted_price,
+                    row["sale_event_id"],
+                    row["product_id"],
+                ),
+            )
+            applied_count += 1
+
+        cursor.execute("SET @python_sale_gate = 0")
+        cursor.execute("SET @sale_update_reason = NULL")
+        db.commit()
+        return {"date": today.isoformat(), "applied": applied_count, "reverted": reverted_count}
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        cursor.close()
+
 # --- HTML Page Routes ---
 @app.get("/")
 def home(request: Request):
     return templates.TemplateResponse(request, "home.html", {})
 
 @app.get("/about")
-def about(request: Request):
+def about_page(request: Request):
     return templates.TemplateResponse(request, "about.html", {})
 
 @app.get("/sale")
@@ -160,6 +310,7 @@ def search_books(
     q: str = Query(default="", description="Search by title or author"),
     db=Depends(get_db),
 ):
+    sync_sale_events_by_python_date(db)
     cursor = db.cursor(dictionary=True)
     try:
         if q.strip():
@@ -176,6 +327,7 @@ def search_books(
 
 @app.get("/api/books/best-selling")
 def get_best_selling_books(db=Depends(get_db)):
+    sync_sale_events_by_python_date(db)
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -470,6 +622,8 @@ def logout(response: Response):
 def checkout(order: CheckoutRequest, current_user: dict = Depends(get_current_user), db=Depends(get_db)):
     if not order.items:
         raise HTTPException(status_code=400, detail="Cart is empty")
+    # Revert ended sales first, so nobody pays an expired price
+    sync_sale_events_by_python_date(db)
     cursor = db.cursor(dictionary=True)
     try:
         if not getattr(db, "in_transaction", False):
@@ -910,6 +1064,7 @@ def get_book_by_id(
     _admin: dict = Depends(require_admin),
     db=Depends(get_db),
 ):
+    sync_sale_events_by_python_date(db)
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
@@ -1349,3 +1504,339 @@ def get_usd_to_khr_rate():
             "cached": True,
             "fallback": True,
         }
+
+@app.post("/api/admin/events", status_code=201)
+def create_sale_event(
+    payload: SaleEventCreate,
+    _admin: dict = Depends(require_admin),
+    db=Depends(get_db),
+):
+    if payload.end_date <= payload.start_date:
+        raise HTTPException(status_code=400, detail="end_date must be after start_date")
+
+    if not payload.books:
+        raise HTTPException(status_code=400, detail="At least one book is required")
+
+    today = get_db_now(db).date()
+    cursor = db.cursor(dictionary=True)
+    try:
+        validated_items = []
+        seen_ids = set()
+        for item in payload.books:
+            if item.product_id in seen_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Duplicate product #{item.product_id} in request",
+                )
+            seen_ids.add(item.product_id)
+
+            if item.discount_percent not in DISCOUNT_RATE_MAP:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported discount_percent: {item.discount_percent}",
+                )
+
+            cursor.execute(
+                "SELECT product_id, product_name, price FROM products WHERE product_id = %s",
+                (item.product_id,),
+            )
+            prod = cursor.fetchone()
+            if not prod:
+                raise HTTPException(status_code=404, detail=f"Product #{item.product_id} not found")
+
+            cursor.execute(
+                """
+                SELECT se.sale_event_id, se.sale_type
+                FROM event_product_discounts epd
+                INNER JOIN sale_events se ON se.sale_event_id = epd.sale_event_id
+                WHERE epd.product_id = %s
+                  AND epd.is_reverted = 0
+                  AND se.start_date < %s
+                  AND se.end_date > %s
+                LIMIT 1
+                """,
+                (item.product_id, payload.end_date, max(payload.start_date, today)),
+            )
+            conflict = cursor.fetchone()
+            if conflict:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"Book #{item.product_id} ({prod['product_name']}) is already "
+                        f"discounted in event '{conflict['sale_type']}' (#{conflict['sale_event_id']})."
+                    ),
+                )
+
+            validated_items.append((prod, item.discount_percent))
+
+        cursor.execute(
+            """
+            INSERT INTO sale_events (sale_type, start_date, end_date)
+            VALUES (%s, %s, %s)
+            """,
+            (payload.sale_type.strip(), payload.start_date, payload.end_date),
+        )
+        sale_event_id = cursor.lastrowid
+
+        for prod, discount_percent in validated_items:
+            multiplier = DISCOUNT_RATE_MAP[discount_percent]
+            orig_price = Decimal(str(prod["price"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            cursor.execute(
+                """
+                INSERT INTO event_product_discounts (
+                    sale_event_id, product_id, multiplier, original_price, is_applied, is_reverted
+                )
+                VALUES (%s, %s, %s, %s, 0, 0)
+                ON DUPLICATE KEY UPDATE
+                    multiplier = VALUES(multiplier),
+                    original_price = VALUES(original_price),
+                    is_reverted = 0
+                """,
+                (sale_event_id, prod["product_id"], multiplier, orig_price),
+            )
+
+        db.commit()
+        sync_result = sync_sale_events_by_python_date(db)
+        return {
+            "status": "success",
+            "sale_event_id": sale_event_id,
+            "event_id": sale_event_id,
+            "sync": sync_result,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
+    except Exception as err:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Event sync error: {err}")
+    finally:
+        cursor.close()
+
+
+@app.get("/api/sales")
+def get_sales_catalog(db=Depends(get_db)):
+    sync_sale_events_by_python_date(db)
+    now = get_db_now(db)
+    today = now.date()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT sale_event_id AS event_id, sale_event_id, sale_type, start_date, end_date
+            FROM sale_events
+            WHERE start_date <= %s AND end_date > %s
+            ORDER BY sale_event_id DESC
+            """,
+            (today, today),
+        )
+        active_events = cursor.fetchall()
+
+        cursor.execute(
+            """
+            SELECT
+                p.product_id,
+                p.product_name,
+                p.author,
+                p.image_url,
+                p.synopsis,
+                p.stock_quantity,
+                p.price AS sale_price,
+                epd.original_price,
+                epd.multiplier AS discount_rate,
+                ROUND((1 - epd.multiplier) * 100) AS discount_percent,
+                se.sale_event_id AS event_id,
+                se.sale_event_id,
+                se.sale_type,
+                se.start_date,
+                se.end_date
+            FROM event_product_discounts epd
+            INNER JOIN sale_events se ON se.sale_event_id = epd.sale_event_id
+            INNER JOIN products p ON p.product_id = epd.product_id
+            WHERE se.start_date <= %s
+              AND se.end_date > %s
+              AND epd.is_applied = 1
+              AND epd.is_reverted = 0
+            ORDER BY se.sale_event_id DESC, p.product_id ASC
+            """,
+            (today, today),
+        )
+        sale_books = cursor.fetchall()
+        return {
+            "server_time": now.isoformat(timespec="milliseconds"),
+            "events": active_events,
+            "sale_books": sale_books,
+        }
+    finally:
+        cursor.close()
+
+@app.get("/api/admin/events")
+def list_admin_sale_events(
+    _admin: dict = Depends(require_admin),
+    db=Depends(get_db),
+):
+    sync_sale_events_by_python_date(db)
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT sale_event_id, sale_type, start_date, end_date
+            FROM sale_events
+            ORDER BY sale_event_id DESC
+            """
+        )
+        events = cursor.fetchall()
+
+        cursor.execute(
+            """
+            SELECT
+                epd.sale_event_id,
+                epd.product_id,
+                p.product_name,
+                p.price AS current_price,
+                epd.original_price,
+                epd.multiplier,
+                ROUND((1 - epd.multiplier) * 100) AS discount_percent,
+                epd.is_applied,
+                epd.is_reverted
+            FROM event_product_discounts epd
+            INNER JOIN products p ON p.product_id = epd.product_id
+            ORDER BY epd.sale_event_id DESC, epd.product_id ASC
+            """
+        )
+        books_by_event = {}
+        for row in cursor.fetchall():
+            ev_id = int(row["sale_event_id"])
+            books_by_event.setdefault(ev_id, []).append(
+                {
+                    "product_id": row["product_id"],
+                    "product_name": row["product_name"],
+                    "current_price": float(row["current_price"]) if row["current_price"] is not None else 0.0,
+                    "original_price": float(row["original_price"]) if row["original_price"] is not None else None,
+                    "discount_percent": int(row["discount_percent"] or 0),
+                    "is_applied": bool(row["is_applied"]) and not bool(row["is_reverted"]),
+                }
+            )
+
+        return {
+            "events": [
+                {
+                    "sale_event_id": ev["sale_event_id"],
+                    "sale_type": ev["sale_type"],
+                    "start_date": ev["start_date"].isoformat() if ev["start_date"] else None,
+                    "end_date": ev["end_date"].isoformat() if ev["end_date"] else None,
+                    "books": books_by_event.get(int(ev["sale_event_id"]), []),
+                }
+                for ev in events
+            ]
+        }
+    finally:
+        cursor.close()
+
+
+@app.put("/api/admin/events/{sale_event_id}")
+def update_admin_sale_event(
+    sale_event_id: int,
+    payload: SaleEventUpdate,
+    _admin: dict = Depends(require_admin),
+    db=Depends(get_db),
+):
+    if payload.end_date <= payload.start_date:
+        raise HTTPException(status_code=400, detail="end_date must be after start_date")
+
+    today = get_db_now(db).date()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT sale_event_id FROM sale_events WHERE sale_event_id = %s",
+            (sale_event_id,),
+        )
+        if not cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Sale event not found")
+
+        # Revert any currently applied books for this event before replacing assignments
+        cursor.execute(
+            """
+            SELECT epd.product_id, epd.original_price
+            FROM event_product_discounts epd
+            WHERE epd.sale_event_id = %s
+              AND epd.is_applied = 1
+              AND epd.is_reverted = 0
+              AND epd.original_price IS NOT NULL
+            """,
+            (sale_event_id,),
+        )
+        applied_rows = cursor.fetchall()
+        cursor.execute("SET @python_sale_gate = 1")
+        cursor.execute("SET @sale_update_reason = 'event_edit_reset'")
+        for row in applied_rows:
+            orig_price = Decimal(str(row["original_price"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            cursor.execute(
+                "UPDATE products SET price = %s, sale_event_id = NULL WHERE product_id = %s",
+                (orig_price, row["product_id"]),
+            )
+        cursor.execute("SET @python_sale_gate = 0")
+        cursor.execute("SET @sale_update_reason = NULL")
+
+        cursor.execute(
+            """
+            UPDATE sale_events
+            SET sale_type = %s, start_date = %s, end_date = %s
+            WHERE sale_event_id = %s
+            """,
+            (payload.sale_type.strip(), payload.start_date, payload.end_date, sale_event_id),
+        )
+
+        cursor.execute(
+            "DELETE FROM event_product_discounts WHERE sale_event_id = %s",
+            (sale_event_id,),
+        )
+
+        for item in payload.books:
+            product_id = int(item["product_id"])
+            discount_percent = int(item["discount_percent"])
+            if discount_percent not in DISCOUNT_RATE_MAP:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported discount_percent: {discount_percent}",
+                )
+
+            cursor.execute(
+                "SELECT price FROM products WHERE product_id = %s",
+                (product_id,),
+            )
+            prod = cursor.fetchone()
+            if not prod:
+                raise HTTPException(status_code=404, detail=f"Product #{product_id} not found")
+
+            orig_price = Decimal(str(prod["price"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            multiplier = DISCOUNT_RATE_MAP[discount_percent]
+            cursor.execute(
+                """
+                INSERT INTO event_product_discounts (
+                    sale_event_id, product_id, multiplier, original_price, is_applied, is_reverted
+                )
+                VALUES (%s, %s, %s, %s, 0, 0)
+                """,
+                (sale_event_id, product_id, multiplier, orig_price),
+            )
+
+        db.commit()
+        sync_result = sync_sale_events_by_python_date(db)
+        return {"status": "success", "sale_event_id": sale_event_id, "sync": sync_result}
+    except HTTPException:
+        db.rollback()
+        raise
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
+    finally:
+        cursor.close()

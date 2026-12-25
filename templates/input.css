@@ -1,1 +1,36 @@
 @import "tailwindcss";
+
+@theme {
+  --animate-hero-crossfade: heroBooksCrossfade 24s ease-in-out infinite;
+
+  @keyframes heroBooksCrossfade {
+    0%, 8% {
+      opacity: 0;
+    }
+    16%, 33% {
+      opacity: 0.35;
+    }
+    42%, 100% {
+      opacity: 0;
+    }
+  }
+}
+
+@layer utilities {
+  .hero-fade-layer {
+    animation: heroBooksCrossfade 24s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  .hero-fade-delay-0 {
+    animation-delay: 0s;
+  }
+
+  .hero-fade-delay-1 {
+    animation-delay: -8s;
+  }
+
+  .hero-fade-delay-2 {
+    animation-delay: -16s;
+  }
+}

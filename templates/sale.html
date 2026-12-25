@@ -278,6 +278,37 @@
         </div>
       </div>
 
+      <!-- Tabs & Event Filter -->
+      <div
+        class="px-4 max-w-6xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex gap-2" role="tablist">
+          <button
+            id="tabAllBooks"
+            type="button"
+            data-tab="all"
+            class="sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-600 text-white cursor-pointer"
+          >
+            All Books
+          </button>
+          <button
+            id="tabEventSales"
+            type="button"
+            data-tab="events"
+            class="sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-100 text-pink-700 hover:bg-pink-200 cursor-pointer"
+          >
+            Event Sales Only
+          </button>
+        </div>
+
+        <select
+          id="eventTypeFilter"
+          class="hidden border border-pink-300 rounded-xl px-3 py-2 text-sm bg-white text-slate-700"
+        >
+          <option value="">All Active Events</option>
+        </select>
+      </div>
+
       <div
         id="booksContainer"
         class="px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-all duration-300 ease-in-out"
@@ -445,6 +476,8 @@
         }
       }
 
+      let visibleBooks = [];
+
       function renderBooks(books) {
         if (!books || books.length === 0) {
           booksContainer.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">No books found on Page ${currentPage}.</p>`;
@@ -453,43 +486,54 @@
 
         booksContainer.innerHTML = books
           .map((book) => {
-            const price = Number(book.price).toFixed(2);
+            const meta = getSaleMeta(book);
             const stock = Number(book.stock_quantity ?? 0);
             const inStock = stock > 0;
             const imgSrc = isSafeUrl(book.image_url)
               ? book.image_url
               : FALLBACK_IMAGE;
             const authorLine = book.author
-              ? `<p class="text-sm text-slate-600 mb-2">by ${escapeHtml(book.author)}</p>`
+              ? `<p class="text-sm text-slate-600 mb-1">by ${escapeHtml(book.author)}</p>`
               : "";
             const c_year = book.release_year
               ? `<p class="text-sm text-slate-600 mb-2">Published in ${escapeHtml(book.release_year)}</p>`
               : "";
 
+            const discountBadge =
+              meta.pct > 0
+                ? `<span class="absolute top-2 left-2 z-10 text-xs font-extrabold bg-pink-600 text-white px-2.5 py-0.5 rounded-full shadow">-${escapeHtml(meta.pct)}%</span>`
+                : "";
+
+            const eventTag = meta.sale
+              ? `<span class="inline-block text-[11px] font-bold uppercase tracking-wide text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full mb-1.5">${escapeHtml(meta.eventName || "Sale Event")}</span>`
+              : "";
+
             return `
         <div
           data-product-id="${escapeHtml(book.product_id)}"
-          class="border border-pink-200 rounded-xl p-4 bg-white shadow-sm flex flex-col justify-between gap-3"
+          class="relative border ${meta.sale ? "border-pink-300 bg-pink-50/30" : "border-pink-200 bg-white"} rounded-xl p-4 shadow-sm flex flex-col justify-between gap-3"
         >
+          ${discountBadge}
           <div>
             <div>
               <button
                 type="button"
                 data-product-id="${escapeHtml(book.product_id)}"
-                class="book-container-btn hover:-translate-y-1 transition-transform duration-200 cursor-pointer"
+                class="book-container-btn hover:-translate-y-1 transition-transform duration-200 cursor-pointer w-full"
               >
                 <img
                   src="${escapeHtml(imgSrc)}"
                   alt="${escapeHtml(book.product_name)}"
                   onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-                  class="h-56 object-cover rounded-lg mb-3 bg-pink-50"
+                  class="w-56 h-64 object-cover rounded-lg mb-3 bg-pink-50"
                 />
               </button>
             </div>
+            ${eventTag}
             <button
               type="button"
               data-product-id="${escapeHtml(book.product_id)}"
-              class="book-container-btn font-bold text-lg text-slate-800 hover:underline cursor-pointer text-left"
+              class="book-container-btn font-bold text-lg text-slate-800 hover:underline cursor-pointer text-left block"
             >
               ${escapeHtml(book.product_name)}
             </button>
@@ -501,9 +545,9 @@
               </span>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <span class="font-bold text-pink-600">$${escapeHtml(price)}</span>
-            <div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
+            ${formatPriceHtml(book)}
+            <div class="shrink-0">
               <button type="button" class="product_cart bg-pink-100 text-pink-600 size-10 rounded-lg cursor-pointer hover:bg-pink-200 transition-colors"><i class="fa-solid fa-cart-shopping"></i></button>
               <button type="button" class="product_buy bg-pink-600 text-pink-100 font-semibold rounded-lg cursor-pointer h-10 px-3 hover:bg-pink-700 transition-colors">Buy now</button>
             </div>
@@ -514,16 +558,13 @@
           .join("");
       }
 
-      function getTotalPages() {
-        return Math.max(1, Math.ceil(allBooks.length / ITEMS_PER_PAGE));
+      function getTotalPages(list = visibleBooks) {
+        return Math.max(1, Math.ceil(list.length / ITEMS_PER_PAGE));
       }
 
-      function renderPagination() {
-        const availablePages = getTotalPages();
-
-        if (currentPage > availablePages) {
-          currentPage = availablePages;
-        }
+      function renderPagination(list = visibleBooks) {
+        const availablePages = getTotalPages(list);
+        if (currentPage > availablePages) currentPage = availablePages;
 
         let buttonsHtml = `
           <button
@@ -538,7 +579,6 @@
 
         for (let page = 1; page <= availablePages; page++) {
           const isActive = page === currentPage;
-
           buttonsHtml += `
             <button
               type="button"
@@ -569,18 +609,15 @@
       }
 
       function goToPage(page) {
-        const availablePages = getTotalPages();
-
+        const availablePages = getTotalPages(visibleBooks);
         if (page < 1 || page > availablePages) return;
         currentPage = page;
 
         const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-        const endIndex = startIndex + ITEMS_PER_PAGE;
-        const pageBooks = allBooks.slice(startIndex, endIndex);
-
-        renderBooks(pageBooks);
-        renderPagination();
-
+        renderBooks(
+          visibleBooks.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+        );
+        renderPagination(visibleBooks);
         bookSearchInput.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
@@ -600,6 +637,7 @@
 
           allBooks = Array.isArray(data.books) ? data.books : [];
           currentPage = 1;
+          applySalesView();
 
           const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
           renderBooks(firstPageBooks);
@@ -666,6 +704,58 @@
         "modalGenreDescription",
       );
       const modalGenreTitle = document.getElementById("modalGenreTitle");
+      const tabAllBooks = document.getElementById("tabAllBooks");
+      const tabEventSales = document.getElementById("tabEventSales");
+      const eventTypeFilter = document.getElementById("eventTypeFilter");
+      const prioritySaleSection = document.getElementById(
+        "prioritySaleSection",
+      );
+      const prioritySaleGrid = document.getElementById("prioritySaleGrid");
+
+      let activeTab = "all"; // "all" | "events"
+      let selectedEventId =
+        new URLSearchParams(window.location.search).get("event") || "";
+      let activeEvents = [];
+      let saleBooksByProductId = new Map();
+
+      function getSaleMeta(book) {
+        const sale = saleBooksByProductId.get(String(book.product_id));
+        const origPrice = Number(sale?.original_price ?? book.price ?? 0);
+        const salePrice = sale
+          ? Number(sale.sale_price ?? book.price ?? 0)
+          : Number(book.price ?? 0);
+        const hasDiscount =
+          Boolean(sale) && origPrice > salePrice && origPrice > 0;
+        const pct = Number(sale?.discount_percent ?? 0);
+        const eventId = Number(sale?.sale_event_id ?? sale?.event_id ?? 0);
+        const eventName = sale?.sale_type || "";
+
+        return {
+          sale,
+          origPrice,
+          salePrice,
+          effectivePrice: hasDiscount ? salePrice : Number(book.price ?? 0),
+          hasDiscount,
+          pct,
+          eventId,
+          eventName,
+        };
+      }
+
+      function formatPriceHtml(book) {
+        const meta = getSaleMeta(book);
+        if (meta.hasDiscount) {
+          return `
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs text-slate-400 line-through">$${meta.origPrice.toFixed(2)}</span>
+              <span class="font-extrabold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-md ring-1 ring-pink-200">
+                $${meta.salePrice.toFixed(2)}
+              </span>
+            </div>
+          `;
+        }
+        return `<span class="font-bold text-pink-600">$${Number(book.price ?? 0).toFixed(2)}</span>`;
+      }
 
       function openBookModal(book) {
         activeModalBook = book;
@@ -675,6 +765,10 @@
         const imgSrc = isSafeUrl(book.image_url)
           ? book.image_url
           : FALLBACK_IMAGE;
+        const meta = getSaleMeta(book);
+        modalPrice.innerHTML = meta.hasDiscount
+          ? `<span class="text-sm text-slate-400 line-through mr-2">$${meta.origPrice.toFixed(2)}</span><span>$${meta.salePrice.toFixed(2)}</span>`
+          : `$${Number(book.price ?? 0).toFixed(2)}`;
 
         modalImage.src = imgSrc;
         modalImage.alt = book.product_name || "Book cover";
@@ -824,6 +918,8 @@
           showCartToast(`"${book.product_name}" is out of stock.`);
           return false;
         }
+
+        const meta = getSaleMeta(book);
 
         const cart = getCart();
         const existing = cart.find(
@@ -1053,7 +1149,126 @@
         }
       }
 
+      function populateEventFilter() {
+        if (!eventTypeFilter) return;
+        if (!activeEvents.length) {
+          eventTypeFilter.classList.add("hidden");
+          return;
+        }
+        eventTypeFilter.classList.remove("hidden");
+        eventTypeFilter.innerHTML =
+          `<option value="">All Active Events</option>` +
+          activeEvents
+            .map((ev) => {
+              const evId = String(ev.sale_event_id ?? ev.event_id ?? "");
+              return `<option value="${escapeHtml(evId)}">Event #${escapeHtml(evId)} · ${escapeHtml(ev.sale_type)}</option>`;
+            })
+            .join("");
+        eventTypeFilter.value = selectedEventId;
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        const isEvents = tab === "events";
+
+        tabAllBooks.className = isEvents
+          ? "sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-100 text-pink-700 hover:bg-pink-200 cursor-pointer"
+          : "sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-600 text-white cursor-pointer";
+
+        tabEventSales.className = isEvents
+          ? "sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-600 text-white cursor-pointer"
+          : "sale-tab-btn px-4 py-2 rounded-xl font-bold bg-pink-100 text-pink-700 hover:bg-pink-200 cursor-pointer";
+
+        currentPage = 1;
+        applySalesView();
+      }
+
+      function getFilteredBooks() {
+        return allBooks.filter((book) => {
+          const meta = getSaleMeta(book);
+          const isOnSale = Boolean(meta.sale);
+
+          if (
+            selectedEventId &&
+            String(meta.eventId) !== String(selectedEventId)
+          ) {
+            return false;
+          }
+          if (activeTab === "events") {
+            return isOnSale;
+          }
+          return true;
+        });
+      }
+
+      function applySalesView() {
+        const filtered = getFilteredBooks();
+
+        visibleBooks = [...filtered].sort((a, b) => {
+          const metaA = getSaleMeta(a);
+          const metaB = getSaleMeta(b);
+          const saleDiff = (metaB.sale ? 1 : 0) - (metaA.sale ? 1 : 0);
+          if (saleDiff !== 0) return saleDiff;
+          return metaB.pct - metaA.pct;
+        });
+
+        const totalPages = getTotalPages(visibleBooks);
+        if (currentPage > totalPages) currentPage = 1;
+
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        renderBooks(visibleBooks.slice(start, start + ITEMS_PER_PAGE));
+        renderPagination(visibleBooks);
+      }
+
+      async function loadSalesData() {
+        try {
+          const res = await fetch("/api/sales", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          activeEvents = Array.isArray(data.events) ? data.events : [];
+          const saleBooks = Array.isArray(data.sale_books)
+            ? data.sale_books
+            : [];
+
+          saleBooksByProductId = new Map(
+            saleBooks.map((sb) => [String(sb.product_id), sb]),
+          );
+
+          populateEventFilter();
+          if (selectedEventId) {
+            setActiveTab("events");
+          } else {
+            applySalesView();
+          }
+        } catch (err) {
+          console.error("Failed to load sales data:", err);
+        }
+      }
+
+      tabAllBooks?.addEventListener("click", () => setActiveTab("all"));
+      tabEventSales?.addEventListener("click", () => setActiveTab("events"));
+      eventTypeFilter?.addEventListener("change", (e) => {
+        selectedEventId = e.target.value;
+        currentPage = 1;
+        applySalesView();
+      });
+
+      async function initSalePage() {
+        await Promise.all([loadBooks(initialQuery), loadSalesData()]);
+        applySalesView();
+
+        const requestedBookId = new URLSearchParams(window.location.search).get("book");
+        if (requestedBookId) {
+          const targetBook = allBooks.find(
+            (item) => String(item.product_id) === String(requestedBookId),
+          );
+          if (targetBook) openBookModal(targetBook);
+        }
+      }
+
       syncAuthAndHeader();
+      loadSalesData();
+      initSalePage();
     </script>
   </body>
 </html>

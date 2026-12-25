@@ -301,12 +301,22 @@
           </button>
         </div>
 
-        <select
-          id="eventTypeFilter"
-          class="hidden border border-pink-300 rounded-xl px-3 py-2 text-sm bg-white text-slate-700"
-        >
-          <option value="">All Active Events</option>
-        </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="genreFilter"
+            aria-label="Filter by genre"
+            class="border border-pink-300 rounded-xl px-3 py-2 text-sm bg-white text-slate-700 font-medium cursor-pointer"
+          >
+            <option value="">All Genres</option>
+          </select>
+
+          <select
+            id="eventTypeFilter"
+            class="hidden border border-pink-300 rounded-xl px-3 py-2 text-sm bg-white text-slate-700"
+          >
+            <option value="">All Active Events</option>
+          </select>
+        </div>
       </div>
 
       <div
@@ -636,12 +646,9 @@
           }
 
           allBooks = Array.isArray(data.books) ? data.books : [];
+          populateGenreFilter();
           currentPage = 1;
           applySalesView();
-
-          const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
-          renderBooks(firstPageBooks);
-          renderPagination();
 
           const requestedBookId = new URLSearchParams(
             window.location.search,
@@ -1194,12 +1201,69 @@
           ) {
             return false;
           }
-          if (activeTab === "events") {
-            return isOnSale;
+          if (activeTab === "events" && !isOnSale) {
+            return false;
+          }
+          if (selectedGenre) {
+            const bookGenre = normalizeGenre(book.type_name);
+            if (bookGenre !== normalizeGenre(selectedGenre)) {
+              return false;
+            }
           }
           return true;
         });
       }
+
+      const genreFilter = document.getElementById("genreFilter");
+      let selectedGenre =
+        new URLSearchParams(window.location.search).get("genre")?.trim() || "";
+
+      function normalizeGenre(value) {
+        return String(value ?? "").trim().toLowerCase();
+      }
+
+      function populateGenreFilter() {
+        if (!genreFilter) return;
+
+        const genres = Array.from(
+          new Set(
+            allBooks
+              .map((b) => String(b.type_name ?? "").trim())
+              .filter(Boolean),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
+
+        const currentValue = selectedGenre;
+        genreFilter.innerHTML =
+          `<option value="">All Genres</option>` +
+          genres
+            .map(
+              (g) =>
+                `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`,
+            )
+            .join("");
+
+        const matchedOption = Array.from(genreFilter.options).find(
+          (opt) => normalizeGenre(opt.value) === normalizeGenre(currentValue),
+        );
+        selectedGenre = matchedOption ? matchedOption.value : "";
+        genreFilter.value = selectedGenre;
+      }
+
+      genreFilter?.addEventListener("change", (e) => {
+        selectedGenre = e.target.value;
+        currentPage = 1;
+
+        const url = new URL(window.location.href);
+        if (selectedGenre) {
+          url.searchParams.set("genre", selectedGenre);
+        } else {
+          url.searchParams.delete("genre");
+        }
+        window.history.replaceState({}, "", url);
+
+        applySalesView();
+      });
 
       function applySalesView() {
         const filtered = getFilteredBooks();
@@ -1257,7 +1321,9 @@
         await Promise.all([loadBooks(initialQuery), loadSalesData()]);
         applySalesView();
 
-        const requestedBookId = new URLSearchParams(window.location.search).get("book");
+        const requestedBookId = new URLSearchParams(window.location.search).get(
+          "book",
+        );
         if (requestedBookId) {
           const targetBook = allBooks.find(
             (item) => String(item.product_id) === String(requestedBookId),

@@ -54,7 +54,9 @@
             class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
+          <div
+            class="auth-signed-in hidden ml-3 relative inline-block text-left"
+          >
             <button
               type="button"
               aria-haspopup="menu"
@@ -191,7 +193,9 @@
             class="auth-login-link ml-3 text-pink-600 bg-pink-100 px-3 py-2 rounded-lg transition-colors font-semibold hover:bg-pink-200"
             >Login</a
           >
-          <div class="auth-signed-in hidden ml-3 relative inline-block text-left">
+          <div
+            class="auth-signed-in hidden ml-3 relative inline-block text-left"
+          >
             <button
               type="button"
               aria-haspopup="menu"
@@ -253,22 +257,25 @@
     </header>
 
     <main class="flex-1">
-      <div
-        class="flex justify-center mb-4 bg-pink-100 border-b-2 border-pink-400 sm:border-b-4"
-      >
-        <input
-          id="bookSearchInput"
-          type="text"
-          class="inline-block border-2 border-pink-600 rounded-l-full px-4 h-12 w-[300px] py-2 mt-4 mb-2"
-          placeholder="Search your books here"
-        />
-        <button
-          id="bookSearchBtn"
-          type="button"
-          class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-r-full h-12 font-semibold mt-4 mb-2"
-        >
-          Search
-        </button>
+      <div class="mt-6 flex items-center justify-center max-w-lg mx-auto mb-4">
+        <div class="relative flex w-full shadow-sm rounded-full">
+          <i
+            class="fa-solid fa-magnifying-glass text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+          ></i>
+          <input
+            id="bookSearchInput"
+            type="text"
+            class="w-full border-2 border-pink-400 focus:border-pink-600 focus:outline-none rounded-l-full pl-11 pr-4 h-12 bg-white text-sm sm:text-base"
+            placeholder="Search books by title or author..."
+          />
+          <button
+            id="bookSearchBtn"
+            type="button"
+            class="bg-pink-600 hover:bg-pink-700 text-white px-6 rounded-r-full h-12 font-semibold text-sm sm:text-base transition-colors cursor-pointer shrink-0"
+          >
+            Search
+          </button>
+        </div>
       </div>
 
       <div
@@ -597,7 +604,7 @@
           const firstPageBooks = allBooks.slice(0, ITEMS_PER_PAGE);
           renderBooks(firstPageBooks);
           renderPagination();
-          
+
           const requestedBookId = new URLSearchParams(
             window.location.search,
           ).get("book");
@@ -1046,7 +1053,7 @@
         }
       }
 
-      syncAuthAndHeader()
+      syncAuthAndHeader();
     </script>
   </body>
 </html>

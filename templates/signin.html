@@ -88,6 +88,12 @@
             >
               Sign In
             </button>
+            <div id="signinError" style="display:none; color:#991b1b; background:#fee2e2; padding:0.65rem; border-radius:8px; margin-top:0.75rem; font-size:0.9rem;">
+              <span id="signinErrorText"></span>
+              <div style="margin-top:0.35rem;">
+                <a href="/reset-password" style="color:#2563eb; font-weight:600; text-decoration:underline;">Forgot / Reset Password?</a>
+              </div>
+            </div>
             <button
               onclick="window.location.href = '/signup_page'"
               class="bg-pink-400 hover:bg-pink-500 text-white px-4 py-2 rounded-lg font-bold"
@@ -853,12 +859,15 @@
           });
 
           const data = await response.json();
+          const errorBox = document.getElementById("signinError");
+          const errorText = document.getElementById("signinErrorText");
 
           if (response.ok) {
-            alert(data.message);
-            if (data.redirect) {
-              window.location.href = data.redirect;
-            }
+            errorBox.style.display = "none";
+            window.location.href = data.redirect || "/user_dashboard";
+          } else {
+            errorText.textContent = data.detail || "Invalid username or password.";
+            errorBox.style.display = "block";
           }
         } catch (error) {
           console.error("Error:", error);

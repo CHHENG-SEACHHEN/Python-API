@@ -70,3 +70,17 @@ class BookUpdate(BaseModel):
     image_url: Optional[str] = Field(default=None, min_length=1, max_length=2000)
     status: Optional[int] = Field(default=None, ge=0, le=1)
     product_type_id: Optional[int] = Field(default=None, ge=1)
+    
+class PasswordResetRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: EmailStr
+    new_password: str = Field(..., min_length=6)
+
+class PasswordResetSupportRequest(BaseModel):
+    email: Optional[EmailStr] = None
+    username: Optional[str] = Field(default=None, max_length=50)
+    new_password: str = Field(..., min_length=6)
+    message: Optional[str] = Field(default="User requested a password reset via support.", max_length=1000)
+
+class AdminPasswordReset(BaseModel):
+    new_password: str = Field(..., min_length=6) 

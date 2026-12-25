@@ -11,14 +11,24 @@ from fastapi.responses import RedirectResponse
 from fastapi import File, UploadFile
 from pydantic import BaseModel, Field
 import os
- 
+import json
+import time
+import urllib.request
+from datetime import datetime, timezone
+
 from database import get_db
-from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate
+from schemas import UserSignup, UserSignin, CheckoutRequest, SupportCreate, SupportReply, OrderStatusUpdate, PaymentStatusUpdate, BookUpdate, BookCreate, PasswordResetSupportRequest, PasswordResetRequest, AdminPasswordReset
 from security import hash_password, verify_password, create_access_token, verify_token, COOKIE_NAME, COOKIE_SECURE
 import mysql.connector
-
+ 
 BASE_DIR = Path(__file__).resolve().parent
 MAX_PFP_SIZE = 16 * 1024 * 1024
+EXCHANGE_RATE_CACHE = {
+    "rate": 4100.0,
+    "updated_at": None,
+    "fetched_at_ts": 0.0,
+}
+EXCHANGE_RATE_TTL_SECONDS = 6 * 60 * 60  # Refresh every 6 hours
 
 app = FastAPI(title="Mini Book Shop API") 
 
@@ -28,7 +38,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Replace ' * ' with actual domain when deploying
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -140,6 +150,9 @@ def cashier_dashboard(request: Request, current_user: dict | None = Depends(get_
         return RedirectResponse("/user_dashboard", status_code=303)
     return templates.TemplateResponse(request, "cashier.html", {"user": current_user})
 
+@app.get("/reset-password")
+def about(request: Request):
+    return templates.TemplateResponse(request, "reset_password.html", {})
 
 # --- API Endpoints ---
 @app.get("/api/books")
@@ -1133,3 +1146,206 @@ def user_reply_to_support_ticket(
         raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
     finally:
         cursor.close()
+# --- Task 1: Forgot / Reset Password ---
+
+@app.post("/api/reset-password")
+def reset_password(payload: PasswordResetRequest, db=Depends(get_db)):
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT user_id
+            FROM users
+            WHERE LOWER(user_name) = LOWER(%s)
+              AND LOWER(email) = LOWER(%s)
+              AND status = 1
+            """,
+            (payload.username.strip(), payload.email.strip()),
+        )
+        user = cursor.fetchone()
+        if not user:
+            raise HTTPException(
+                status_code=404,
+                detail="No active account matches that username and email.",
+            )
+
+        hashed_pw = hash_password(payload.new_password)
+        cursor.execute(
+            "UPDATE users SET password = %s WHERE user_id = %s",
+            (hashed_pw, user["user_id"]),
+        )
+        db.commit()
+        return {
+            "status": "success",
+            "message": "Password updated successfully. You can now sign in.",
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
+    finally:
+        cursor.close()
+
+
+@app.post("/api/support/password-reset")
+def request_password_reset_support(
+    payload: PasswordResetSupportRequest,
+    db=Depends(get_db),
+):
+    username = (payload.username or "").strip()
+    email = (payload.email or "").strip()
+    if not username and not email:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide at least a username or an email.",
+        )
+
+    support_email = email or f"username:{username}"
+    hashed_new_pw = hash_password(payload.new_password)
+    details = (payload.message or "").strip()
+
+    formatted_msg = (
+        f"[Password Reset Request]\n"
+        f"Username: {username or '—'}\n"
+        f"Email: {email or '—'}\n"
+        f"Note: {details or '—'}\n"
+        f"Hashed New Password: {hashed_new_pw}"
+    )
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO support (support_email, support_message)
+            VALUES (%s, %s)
+            """,
+            (support_email, formatted_msg),
+        )
+        db.commit()
+        return {
+            "status": "success",
+            "message": "Your password reset request has been sent to support.",
+            "support_id": cursor.lastrowid,
+        }
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
+    finally:
+        cursor.close()
+
+
+@app.get("/api/admin/users/lookup")
+def admin_lookup_user(
+    q: str = Query(..., min_length=1, description="Username, email, or user_id"),
+    _admin: dict = Depends(require_admin),
+    db=Depends(get_db),
+):
+    term = q.strip()
+    cursor = db.cursor(dictionary=True)
+    try:
+        if term.isdigit():
+            cursor.execute(
+                """
+                SELECT user_id, user_name, email, user_type_id, status
+                FROM users
+                WHERE user_id = %s
+                """,
+                (int(term),),
+            )
+        else:
+            like = f"%{term}%"
+            cursor.execute(
+                """
+                SELECT user_id, user_name, email, user_type_id, status
+                FROM users
+                WHERE user_name LIKE %s OR email LIKE %s
+                LIMIT 20
+                """,
+                (like, like),
+            )
+        return {"users": cursor.fetchall()}
+    finally:
+        cursor.close()
+
+
+@app.patch("/api/admin/users/{user_id}/password")
+def admin_reset_user_password(
+    user_id: int,
+    payload: AdminPasswordReset,
+    _admin: dict = Depends(require_admin),
+    db=Depends(get_db),
+):
+    cursor = db.cursor()
+    try:
+        hashed_pw = hash_password(payload.new_password)
+        cursor.execute(
+            "UPDATE users SET password = %s WHERE user_id = %s",
+            (hashed_pw, user_id),
+        )
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="User not found")
+        db.commit()
+        return {
+            "status": "success",
+            "message": f"Password updated for user #{user_id}.",
+            "user_id": user_id,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except mysql.connector.Error as err:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Database error: {err.msg}")
+    finally:
+        cursor.close()
+
+
+# --- Task 2: USD -> KHR Exchange Rate ---
+
+@app.get("/api/exchange-rate")
+def get_usd_to_khr_rate():
+    now = time.time()
+    if (
+        EXCHANGE_RATE_CACHE["updated_at"] is not None
+        and (now - EXCHANGE_RATE_CACHE["fetched_at_ts"]) < EXCHANGE_RATE_TTL_SECONDS
+    ):
+        return {
+            "base": "USD",
+            "target": "KHR",
+            "rate": EXCHANGE_RATE_CACHE["rate"],
+            "updated_at": EXCHANGE_RATE_CACHE["updated_at"],
+            "cached": True,
+        }
+
+    try:
+        req = urllib.request.Request(
+            "https://open.er-api.com/v6/latest/USD",
+            headers={"User-Agent": "MiniBookShop/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        khr_rate = float(data["rates"]["KHR"])
+        updated_at = datetime.now(timezone.utc).isoformat()
+
+        EXCHANGE_RATE_CACHE["rate"] = khr_rate
+        EXCHANGE_RATE_CACHE["updated_at"] = updated_at
+        EXCHANGE_RATE_CACHE["fetched_at_ts"] = now
+
+        return {
+            "base": "USD",
+            "target": "KHR",
+            "rate": khr_rate,
+            "updated_at": updated_at,
+            "cached": False,
+        }
+    except Exception:
+        return {
+            "base": "USD",
+            "target": "KHR",
+            "rate": EXCHANGE_RATE_CACHE["rate"],
+            "updated_at": EXCHANGE_RATE_CACHE["updated_at"],
+            "cached": True,
+            "fallback": True,
+        }

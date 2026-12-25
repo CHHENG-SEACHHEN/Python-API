@@ -1402,6 +1402,74 @@
         await syncAuthAndHeader();
         await Promise.all([loadAdminBooks(), loadAdminSupportMessages()]);
       });
+      
     </script>
+    <section class="admin-card" style="margin-top: 2rem;">
+  <h2>Reset User Password</h2>
+  <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+    <input type="text" id="adminUserSearch" placeholder="Search by user_id, username, or email" style="flex:1; padding:0.5rem;" />
+    <button type="button" id="adminUserSearchBtn">Search</button>
+  </div>
+  <div id="adminUserResults"></div>
+  <p id="adminResetMsg" style="margin-top:0.75rem; font-size:0.9rem;"></p>
+</section>
+
+<script>
+  document.getElementById("adminUserSearchBtn").addEventListener("click", async () => {
+    const q = document.getElementById("adminUserSearch").value.trim();
+    const resultsEl = document.getElementById("adminUserResults");
+    const msgEl = document.getElementById("adminResetMsg");
+    msgEl.textContent = "";
+    if (!q) return;
+
+    const res = await fetch(`/api/admin/users/lookup?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!res.ok) {
+      resultsEl.innerHTML = `<p style="color:#991b1b;">${data.detail || "Lookup failed"}</p>`;
+      return;
+    }
+
+    if (!data.users.length) {
+      resultsEl.innerHTML = `<p>No matching users found.</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = data.users.map(u => `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; padding:0.65rem; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:0.5rem;">
+        <div style="flex:1; min-width:180px;">
+          <strong>#${u.user_id} ${u.user_name}</strong> (${u.email})
+        </div>
+        <input type="password" id="newPw-${u.user_id}" placeholder="New password (min 6)" minlength="6" style="padding:0.4rem;" />
+        <button type="button" onclick="adminResetUserPw(${u.user_id})">Update Password</button>
+      </div>
+    `).join("");
+  });
+
+  async function adminResetUserPw(userId) {
+    const input = document.getElementById(`newPw-${userId}`);
+    const msgEl = document.getElementById("adminResetMsg");
+    const newPassword = input.value;
+    if (!newPassword || newPassword.length < 6) {
+      msgEl.style.color = "#991b1b";
+      msgEl.textContent = "Password must be at least 6 characters.";
+      return;
+    }
+
+    const res = await fetch(`/api/admin/users/${userId}/password`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ new_password: newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msgEl.style.color = "#991b1b";
+      msgEl.textContent = data.detail || "Failed to update password.";
+      return;
+    }
+    msgEl.style.color = "#166534";
+    msgEl.textContent = data.message;
+    input.value = "";
+  }
+</script>
   </body>
 </html>

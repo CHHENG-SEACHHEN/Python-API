@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flamingo - Sign In</title>
     <link
       href="{{ url_for('static', path='css/output.css') }}"
@@ -15,9 +16,11 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    <link href="/static/css/theme.css" rel="stylesheet" />
+    <script src="/static/js/theme.js"></script>
   </head>
   <body class="min-h-screen flex flex-col">
-    <header class="w-full p-4">
+    <header class="w-full p-4 flex items-center justify-between">
       <a
         href="/"
         class="inline-flex items-center text-pink-600 font-bold text-lg"
@@ -25,6 +28,7 @@
         <i class="fa-solid fa-arrow-left-long mr-4"></i>
         <span class="hover:underline">Back to Home</span>
       </a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Change theme"></button>
     </header>
     <!-- Login container -->
     <main class="flex-1 flex items-center justify-center p-4">

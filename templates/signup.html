@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flamingo - Sign Up</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
@@ -14,9 +15,11 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
       crossorigin="anonymous"
     />
+    <link href="/static/css/theme.css" rel="stylesheet" />
+    <script src="/static/js/theme.js"></script>
   </head>
   <body class="min-h-screen flex flex-col">
-    <header class="w-full p-4">
+    <header class="w-full p-4 flex items-center justify-between">
       <a
         href="/"
         class="inline-flex items-center text-pink-600 font-bold text-lg"
@@ -24,6 +27,7 @@
         <i class="fa-solid fa-arrow-left-long mr-4"></i>
         <span class="hover:underline">Back to Home</span>
       </a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Change theme"></button>
     </header>
     <!-- Create account container -->
     <main class="flex-1 flex items-center justify-center p-4">

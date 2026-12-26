@@ -1,0 +1,117 @@
+/* Flamingo theme: dark mode, header toggle, mobile book grids */
+html.dark{color-scheme:dark;background:#170e14}
+html.dark body{color:#f5e9f0}
+html.dark :where(input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#2a1a24;color:#f5e9f0}
+html.dark [style*="#e5e7eb"]{border-color:#4d2941!important}
+html.dark [style*="rgb(153, 27, 27)"],html.dark [style*="#991b1b"]{color:#fca5a5!important}
+html.dark [style*="rgb(22, 101, 52)"]{color:#86efac!important}
+
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;margin-left:.6rem;border-radius:9999px;border:2px solid #fbcfe8;background:#fce7f3;color:#db2777;cursor:pointer}
+.theme-toggle:hover{background:#fbcfe8}
+.theme-toggle:focus-visible{outline:3px solid #be185d;outline-offset:2px}
+html.dark .theme-toggle{background:#3a2030;border-color:#9d4a75;color:#f9a8d4}
+.brand-wrap{display:flex;align-items:center}
+@media (max-width:639px){
+  .brand-title{font-size:15px!important;line-height:1.2;margin-left:.5rem!important}
+  header img[alt="flamingo logo"]{width:44px!important;height:44px!important}
+  .theme-toggle{width:30px;height:30px;margin-left:.35rem;margin-right:.35rem}
+}
+
+/* Book grids on the home page */
+.book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:stretch}
+@media (min-width:1024px){.book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}}
+.book-cover{width:100%;height:14rem}
+@media (max-width:639px){
+  .book-cover{height:auto;aspect-ratio:2/3}
+  .book-card{padding:.5rem!important;gap:.5rem!important}
+  .book-card h3,.book-card h4{font-size:.85rem}
+  .book-card>div:last-child{flex-wrap:wrap;gap:.25rem}
+  .book-view{display:none}
+}
+
+/* Dark colours for the utility classes used in the pages */
+html.dark .bg-amber-100{background-color:color-mix(in srgb, #f59e0b 20%, #1f131b)}
+html.dark .bg-amber-50{background-color:color-mix(in srgb, #f59e0b 12%, #1f131b)}
+html.dark .bg-emerald-100{background-color:color-mix(in srgb, #10b981 20%, #1f131b)}
+html.dark .bg-emerald-50{background-color:color-mix(in srgb, #10b981 12%, #1f131b)}
+html.dark .bg-fuchsia-50{background-color:color-mix(in srgb, #d946ef 12%, #1f131b)}
+html.dark .bg-pink-100\/70{background-color:color-mix(in srgb, #3a2030 70%, transparent)}
+html.dark .bg-pink-100{background-color:#3a2030}
+html.dark .bg-pink-200{background-color:#4d2941}
+html.dark .bg-pink-300{background-color:#6b3556}
+html.dark .bg-pink-400{background-color:#7a2455}
+html.dark .bg-pink-50\/20{background-color:color-mix(in srgb, #1f131b 20%, transparent)}
+html.dark .bg-pink-50\/30{background-color:color-mix(in srgb, #1f131b 30%, transparent)}
+html.dark .bg-pink-50\/40{background-color:color-mix(in srgb, #1f131b 40%, transparent)}
+html.dark .bg-pink-50\/50{background-color:color-mix(in srgb, #1f131b 50%, transparent)}
+html.dark .bg-pink-50\/60{background-color:color-mix(in srgb, #1f131b 60%, transparent)}
+html.dark .bg-pink-50\/70{background-color:color-mix(in srgb, #1f131b 70%, transparent)}
+html.dark .bg-pink-50{background-color:#1f131b}
+html.dark .bg-red-100{background-color:color-mix(in srgb, #ef4444 20%, #1f131b)}
+html.dark .bg-rose-50{background-color:color-mix(in srgb, #f43f5e 12%, #1f131b)}
+html.dark .bg-slate-200{background-color:#46323e}
+html.dark .bg-white\/80{background-color:color-mix(in srgb, #2a1a24 80%, transparent)}
+html.dark .bg-white\/90{background-color:color-mix(in srgb, #2a1a24 90%, transparent)}
+html.dark .bg-white{background-color:#2a1a24}
+html.dark .border-emerald-200{border-color:color-mix(in srgb, #10b981 30%, #1f131b)}
+html.dark .border-emerald-300{border-color:color-mix(in srgb, #10b981 45%, #1f131b)}
+html.dark .border-fuchsia-200{border-color:color-mix(in srgb, #d946ef 30%, #1f131b)}
+html.dark .border-gray-100{border-color:#32222c}
+html.dark .border-pink-100{border-color:#3a2030}
+html.dark .border-pink-200{border-color:#4d2941}
+html.dark .border-pink-300{border-color:#6b3556}
+html.dark .border-red-300{border-color:color-mix(in srgb, #ef4444 45%, #1f131b)}
+html.dark .border-rose-200{border-color:color-mix(in srgb, #f43f5e 30%, #1f131b)}
+html.dark .border-slate-100{border-color:#32222c}
+html.dark .border-slate-200{border-color:#46323e}
+html.dark .border-slate-300{border-color:#5c4553}
+html.dark .border-white{border-color:#2a1a24}
+html.dark .divide-gray-100 > * + *{border-color:#32222c}
+html.dark .divide-pink-100 > * + *{border-color:#3a2030}
+html.dark .from-pink-100{--tw-gradient-from:#3a2030}
+html.dark .from-pink-50\/60{--tw-gradient-from:color-mix(in srgb, #1f131b 60%, transparent)}
+html.dark .text-amber-500{color:#fcd34d}
+html.dark .text-amber-600{color:#fcd34d}
+html.dark .text-amber-700{color:#fcd34d}
+html.dark .text-emerald-600{color:#6ee7b7}
+html.dark .text-emerald-700{color:#6ee7b7}
+html.dark .text-emerald-800{color:#6ee7b7}
+html.dark .text-fuchsia-700{color:#f0abfc}
+html.dark .text-gray-700{color:#e3d5dd}
+html.dark .text-pink-500{color:#f472b6}
+html.dark .text-pink-600{color:#f9a8d4}
+html.dark .text-pink-700{color:#fbcfe8}
+html.dark .text-pink-800{color:#fce7f3}
+html.dark .text-red-500{color:#fca5a5}
+html.dark .text-red-800{color:#fca5a5}
+html.dark .text-rose-500{color:#fda4af}
+html.dark .text-rose-600{color:#fda4af}
+html.dark .text-rose-700{color:#fda4af}
+html.dark .text-slate-400{color:#a18c99}
+html.dark .text-slate-500{color:#b8a4b0}
+html.dark .text-slate-600{color:#d0bec9}
+html.dark .text-slate-700{color:#e3d5dd}
+html.dark .text-slate-800{color:#f5e9f0}
+html.dark .text-yellow-500{color:#fde047}
+html.dark .to-pink-50\/70{--tw-gradient-to:color-mix(in srgb, #1f131b 70%, transparent)}
+html.dark .to-white{--tw-gradient-to:#2a1a24}
+html.dark .via-rose-50{--tw-gradient-via:color-mix(in srgb, #f43f5e 12%, #1f131b)}
+html.dark .via-white\/55{--tw-gradient-via:color-mix(in srgb, #2a1a24 55%, transparent)}
+html.dark .focus\:bg-white:focus{background-color:#2a1a24}
+html.dark .group:hover .group-hover\:text-fuchsia-700{color:#f0abfc}
+html.dark .group:hover .group-hover\:text-pink-600{color:#f9a8d4}
+html.dark .group:hover .group-hover\:text-pink-700{color:#fbcfe8}
+html.dark .group:hover .group-hover\:text-rose-700{color:#fda4af}
+html.dark .hover\:bg-fuchsia-100:hover{background-color:color-mix(in srgb, #d946ef 20%, #1f131b)}
+html.dark .hover\:bg-gray-300:hover{background-color:#5c4553}
+html.dark .hover\:bg-pink-100:hover{background-color:#3a2030}
+html.dark .hover\:bg-pink-200:hover{background-color:#4d2941}
+html.dark .hover\:bg-pink-300:hover{background-color:#6b3556}
+html.dark .hover\:bg-pink-400:hover{background-color:#7a2455}
+html.dark .hover\:bg-pink-50:hover{background-color:#1f131b}
+html.dark .hover\:bg-rose-100:hover{background-color:color-mix(in srgb, #f43f5e 20%, #1f131b)}
+html.dark .hover\:bg-rose-50:hover{background-color:color-mix(in srgb, #f43f5e 12%, #1f131b)}
+html.dark .hover\:bg-slate-100:hover{background-color:#32222c}
+html.dark .hover\:text-pink-600:hover{color:#f9a8d4}
+html.dark .hover\:text-pink-700:hover{color:#fbcfe8}
+html.dark .hover\:text-rose-700:hover{color:#fda4af}

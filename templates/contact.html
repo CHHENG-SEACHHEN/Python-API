@@ -16,6 +16,8 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    <link href="/static/css/theme.css" rel="stylesheet" />
+    <script src="/static/js/theme.js"></script>
   </head>
   <body class="min-h-screen flex flex-col bg-pink-50/40 text-slate-800">
     <!-- Header -->
@@ -34,12 +36,13 @@
             />
           </a>
         </div>
-        <div class="sm:flex sm:items-center">
+        <div class="brand-wrap">
           <a href="/">
-            <span class="text-pink-100 font-bold text-[24px] ml-4"
+            <span class="brand-title text-pink-100 font-bold text-[24px] ml-4"
               >Flamingo Swain Book</span
             >
           </a>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Change theme"></button>
         </div>
         <div class="flex items-center lg:hidden">
           <button

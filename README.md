@@ -1,7 +1,7 @@
 craete an environment .venv
 
 Download all the required package listed in requirements.txt
-    (in Terminal: pip install -m requirements.txt)
+    (in Terminal: pip install -r requirements.txt)
 
 Create .env file
     content inside should be
